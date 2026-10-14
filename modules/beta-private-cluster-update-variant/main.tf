@@ -43,7 +43,7 @@ locals {
   location = var.regional ? var.region : var.zones[0]
   region   = var.regional ? var.region : join("-", slice(split("-", var.zones[0]), 0, 2))
   // for regional cluster - use var.zones if provided, use available otherwise, for zonal cluster use var.zones with first element extracted
-  node_locations = var.regional ? coalescelist(compact(var.zones), try(sort(random_shuffle.available_zones[0].result), [])) : slice(var.zones, 1, length(var.zones))
+  node_locations = var.regional ? compact(var.zones) : slice(var.zones, 1, length(var.zones))
   // Kubernetes version. The zone data source below is not created for regional
   // clusters, so its attributes must stay in the unused branch of this conditional.
   master_version = var.kubernetes_version != "latest" ? var.kubernetes_version : (
