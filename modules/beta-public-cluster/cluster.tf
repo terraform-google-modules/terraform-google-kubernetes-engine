@@ -306,10 +306,11 @@ resource "google_container_cluster" "primary" {
   }
 
   dynamic "node_pool_auto_config" {
-    for_each = local.autoscaling_or_compute_class_enabled && (length(var.network_tags) > 0 || length(var.resource_manager_tags) > 0 || var.add_cluster_firewall_rules || local.node_pools_cgroup_mode["all"] != "") ? [1] : []
+    for_each = (var.cluster_autoscaling.enabled && (length(var.network_tags) > 0 || var.add_cluster_firewall_rules)) || (local.autoscaling_or_compute_class_enabled && (length(var.resource_manager_tags) > 0 || local.node_pools_cgroup_mode["all"] != "")) ? [1] : []
     content {
+      # The API accepts network tags only with node auto-provisioning (or Autopilot), not with only the default compute class
       dynamic "network_tags" {
-        for_each = local.autoscaling_or_compute_class_enabled && (length(var.network_tags) > 0 || var.add_cluster_firewall_rules) ? [1] : []
+        for_each = var.cluster_autoscaling.enabled && (length(var.network_tags) > 0 || var.add_cluster_firewall_rules) ? [1] : []
         content {
           tags = var.add_cluster_firewall_rules ? (concat(var.network_tags, [local.cluster_network_tag])) : var.network_tags
         }
@@ -536,7 +537,8 @@ resource "google_container_cluster" "primary" {
         dynamic "exclusion_options" {
           for_each = maintenance_exclusion.value.exclusion_scope == null ? [] : [maintenance_exclusion.value.exclusion_scope]
           content {
-            scope = exclusion_options.value
+            scope             = exclusion_options.value
+            end_time_behavior = maintenance_exclusion.value.exclusion_end_time_behavior
           }
         }
       }
