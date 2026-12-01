@@ -673,7 +673,12 @@ resource "google_container_cluster" "primary" {
         }
       }
 
-      metadata = local.node_pools_metadata["all"]
+      metadata = merge(
+        local.node_pools_metadata["all"],
+        {
+          "disable-legacy-endpoints" = var.disable_legacy_metadata_endpoints
+        },
+      )
 
       dynamic "sandbox_config" {
         for_each = tobool((lookup(local.head_node_pool, "sandbox_enabled", var.sandbox_enabled))) ? ["gvisor"] : []
