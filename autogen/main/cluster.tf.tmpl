@@ -311,7 +311,6 @@ resource "google_container_cluster" "primary" {
     }
   }
 
-  {% if beta_cluster %}
   dynamic "secret_sync_config" {
     for_each = var.enable_secret_sync ? [true] : []
     content {
@@ -326,6 +325,7 @@ resource "google_container_cluster" "primary" {
     }
   }
 
+  {% if beta_cluster %}
   dynamic "managed_machine_learning_diagnostics_config" {
     for_each = var.enable_managed_machine_learning_diagnostics != null ? [1] : []
     content {
@@ -651,12 +651,10 @@ resource "google_container_cluster" "primary" {
   }
 
   lifecycle {
-    {% if beta_cluster %}
     precondition {
       condition     = var.secret_sync_rotation_config == null || var.enable_secret_sync
       error_message = "enable_secret_sync must be true when secret_sync_rotation_config is set."
     }
-    {% endif %}
     precondition {
       {% if autopilot_cluster %}
       condition     = var.ip_range_services == null && var.kubernetes_version != "latest" ? tonumber(split(".", var.kubernetes_version)[0]) >= 1 && tonumber(split(".", var.kubernetes_version)[1]) >= 27 : true

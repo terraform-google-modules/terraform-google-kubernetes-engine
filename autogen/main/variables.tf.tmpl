@@ -718,7 +718,6 @@ variable "enable_secret_manager_addon" {
   type        = bool
   default     = false
 }
-{% if beta_cluster %}
 
 variable "enable_secret_sync" {
   description = "Enable the Secret Sync add-on for this cluster."
@@ -735,6 +734,7 @@ variable "secret_sync_rotation_config" {
   default = null
 }
 
+{% if beta_cluster %}
 variable "enable_managed_machine_learning_diagnostics" {
   type        = bool
   description = "(beta) Enable Managed Machine Learning Diagnostics on the cluster."
