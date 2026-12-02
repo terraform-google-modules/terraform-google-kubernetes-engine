@@ -725,6 +725,17 @@ variable "enable_secret_sync" {
   type        = bool
   default     = false
 }
+{% if module_path == "//modules/beta-private-cluster" %}
+
+variable "secret_sync_rotation_config" {
+  description = "Secret Sync rotation configuration. Requires enable_secret_sync to be true. The default rotation interval is 120s and the minimum is 60s."
+  type = object({
+    enabled           = bool
+    rotation_interval = optional(string)
+  })
+  default = null
+}
+{% endif %}
 
 variable "enable_managed_machine_learning_diagnostics" {
   type        = bool
