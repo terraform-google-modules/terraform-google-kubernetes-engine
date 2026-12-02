@@ -316,7 +316,6 @@ resource "google_container_cluster" "primary" {
     for_each = var.enable_secret_sync ? [true] : []
     content {
       enabled = true
-      {% if module_path == "//modules/beta-private-cluster" %}
       dynamic "rotation_config" {
         for_each = var.secret_sync_rotation_config == null ? [] : [var.secret_sync_rotation_config]
         content {
@@ -324,7 +323,6 @@ resource "google_container_cluster" "primary" {
           rotation_interval = rotation_config.value.rotation_interval
         }
       }
-      {% endif %}
     }
   }
 
@@ -653,7 +651,7 @@ resource "google_container_cluster" "primary" {
   }
 
   lifecycle {
-    {% if module_path == "//modules/beta-private-cluster" %}
+    {% if beta_cluster %}
     precondition {
       condition     = var.secret_sync_rotation_config == null || var.enable_secret_sync
       error_message = "enable_secret_sync must be true when secret_sync_rotation_config is set."

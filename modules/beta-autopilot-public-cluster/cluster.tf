@@ -167,6 +167,13 @@ resource "google_container_cluster" "primary" {
     for_each = var.enable_secret_sync ? [true] : []
     content {
       enabled = true
+      dynamic "rotation_config" {
+        for_each = var.secret_sync_rotation_config == null ? [] : [var.secret_sync_rotation_config]
+        content {
+          enabled           = rotation_config.value.enabled
+          rotation_interval = rotation_config.value.rotation_interval
+        }
+      }
     }
   }
 
@@ -412,6 +419,10 @@ resource "google_container_cluster" "primary" {
   }
 
   lifecycle {
+    precondition {
+      condition     = var.secret_sync_rotation_config == null || var.enable_secret_sync
+      error_message = "enable_secret_sync must be true when secret_sync_rotation_config is set."
+    }
     precondition {
       condition     = var.ip_range_services == null && var.kubernetes_version != "latest" ? tonumber(split(".", var.kubernetes_version)[0]) >= 1 && tonumber(split(".", var.kubernetes_version)[1]) >= 27 : true
       error_message = "Setting ip_range_services is required for this GKE version. Please set ip_range_services or use kubernetes_version 1.27 or later."
