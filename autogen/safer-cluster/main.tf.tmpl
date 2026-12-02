@@ -166,6 +166,7 @@ module "gke" {
   gke_backup_agent_config                     = var.gke_backup_agent_config
   enable_secret_manager_addon                 = var.enable_secret_manager_addon
   enable_secret_sync                          = var.enable_secret_sync
+  secret_sync_rotation_config                 = var.secret_sync_rotation_config
   enable_managed_machine_learning_diagnostics = var.enable_managed_machine_learning_diagnostics
 
   cluster_dns_provider = var.cluster_dns_provider
