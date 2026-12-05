@@ -165,7 +165,7 @@
     },
     "machineType": "e2-medium",
     "metadata": {
-      "disable-legacy-endpoints": "true"
+      "disable-legacy-endpoints": "false"
     },
     "oauthScopes": [
       "https://www.googleapis.com/auth/userinfo.email",
@@ -212,7 +212,7 @@
         },
         "machineType": "e2-medium",
         "metadata": {
-          "disable-legacy-endpoints": "true"
+          "disable-legacy-endpoints": "false"
         },
         "oauthScopes": [
           "https://www.googleapis.com/auth/userinfo.email",

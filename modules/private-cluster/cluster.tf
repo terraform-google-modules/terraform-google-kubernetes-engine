@@ -631,7 +631,12 @@ resource "google_container_cluster" "primary" {
         }
       }
 
-      metadata = local.node_pools_metadata["all"]
+      metadata = merge(
+        local.node_pools_metadata["all"],
+        {
+          "disable-legacy-endpoints" = var.disable_legacy_metadata_endpoints
+        },
+      )
 
       boot_disk_kms_key = lookup(local.head_node_pool, "boot_disk_kms_key", var.boot_disk_kms_key)
 

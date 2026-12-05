@@ -205,7 +205,7 @@ resource "google_container_node_pool" "main" {
           cpu_manager_policy                          = kubelet_config.value.cpu_manager_policy
           cpu_cfs_quota                               = kubelet_config.value.cpu_cfs_quota
           cpu_cfs_quota_period                        = kubelet_config.value.cpu_cfs_quota_period
-          insecure_kubelet_readonly_port_enabled      = upper(tostring(kubelet_config.value.insecure_kubelet_readonly_port_enabled))
+          insecure_kubelet_readonly_port_enabled      = kubelet_config.value.insecure_kubelet_readonly_port_enabled != null ? upper(tostring(kubelet_config.value.insecure_kubelet_readonly_port_enabled)) : null
           pod_pids_limit                              = kubelet_config.value.pod_pids_limit
           container_log_max_size                      = kubelet_config.value.container_log_max_size
           container_log_max_files                     = kubelet_config.value.container_log_max_files

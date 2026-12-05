@@ -172,13 +172,15 @@ variable "node_config" {
       effect = string
     })))
     workload_metadata_config = optional(object({
-      mode = optional(string)
-    }))
+      mode = optional(string, "GKE_METADATA")
+      }), {
+      mode = "GKE_METADATA"
+    })
     kubelet_config = optional(object({
       cpu_manager_policy                          = optional(string)
       cpu_cfs_quota                               = optional(bool)
       cpu_cfs_quota_period                        = optional(string)
-      insecure_kubelet_readonly_port_enabled      = optional(bool)
+      insecure_kubelet_readonly_port_enabled      = optional(bool, false)
       pod_pids_limit                              = optional(number)
       container_log_max_size                      = optional(string)
       container_log_max_files                     = optional(number)
@@ -188,7 +190,9 @@ variable "node_config" {
       allowed_unsafe_sysctls                      = optional(list(string))
       shutdown_grace_period_seconds               = optional(number)
       shutdown_grace_period_critical_pods_seconds = optional(number)
-    }))
+      }), {
+      insecure_kubelet_readonly_port_enabled = false
+    })
     linux_node_config = optional(object({
       sysctls     = optional(map(string))
       cgroup_mode = optional(string)

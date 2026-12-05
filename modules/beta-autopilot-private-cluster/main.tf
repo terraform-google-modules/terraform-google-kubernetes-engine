@@ -82,10 +82,10 @@ locals {
   cluster_endpoint_for_nodes = (var.enable_private_nodes && length(google_container_cluster.primary.private_cluster_config) > 0) ? (
     var.private_endpoint_subnetwork != null ?
     data.google_compute_subnetwork.private_endpoint_subnetwork[0].ip_cidr_range :
-    var.master_ipv4_cidr_block != null ?
+    try(google_container_cluster.primary.private_cluster_config[0].master_ipv4_cidr_block, "") != "" ?
     google_container_cluster.primary.private_cluster_config[0].master_ipv4_cidr_block :
-    local.cluster_subnet_cidr
-  ) : local.cluster_subnet_cidr
+    "${google_container_cluster.primary.endpoint}/32"
+  ) : "${google_container_cluster.primary.endpoint}/32"
 
   cluster_output_master_auth                        = concat(google_container_cluster.primary[*].master_auth, [])
   cluster_output_master_version                     = google_container_cluster.primary.master_version

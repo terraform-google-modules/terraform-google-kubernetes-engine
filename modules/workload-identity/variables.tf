@@ -17,6 +17,11 @@
 variable "name" {
   description = "Name for both service accounts. The GCP SA will be truncated to the first 30 chars if necessary."
   type        = string
+
+  validation {
+    condition     = can(regex("^[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?$", var.name))
+    error_message = "The name must be a valid Kubernetes resource name (lowercase alphanumeric, '-', or '.', starting and ending with an alphanumeric character)."
+  }
 }
 
 variable "project_id" {
@@ -28,6 +33,11 @@ variable "gcp_sa_name" {
   description = "Name for the Google service account; overrides `var.name`."
   type        = string
   default     = null
+
+  validation {
+    condition     = var.gcp_sa_name == null ? true : can(regex("^[a-z]([-a-z0-9]{4,28}[a-z0-9])$", var.gcp_sa_name))
+    error_message = "The GCP service account name must be 6 to 30 characters, start with a lowercase letter, and contain only lowercase letters, digits, and hyphens."
+  }
 }
 
 variable "use_existing_gcp_sa" {
@@ -52,6 +62,11 @@ variable "k8s_sa_name" {
   description = "Name for the Kubernetes service account; overrides `var.name`. `cluster_name` and `location` must be set when this input is specified."
   type        = string
   default     = null
+
+  validation {
+    condition     = var.k8s_sa_name == null ? true : can(regex("^[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?$", var.k8s_sa_name))
+    error_message = "The Kubernetes service account name must be a valid DNS-1123 subdomain (lowercase alphanumeric, '-', or '.')."
+  }
 }
 
 variable "k8s_sa_project_id" {
@@ -64,6 +79,11 @@ variable "namespace" {
   description = "Namespace for the Kubernetes service account"
   type        = string
   default     = "default"
+
+  validation {
+    condition     = can(regex("^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$", var.namespace))
+    error_message = "The Kubernetes namespace must be a valid DNS-1123 label (1-63 lowercase alphanumeric characters or '-')."
+  }
 }
 
 variable "use_existing_k8s_sa" {
