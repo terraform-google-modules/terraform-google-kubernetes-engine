@@ -1076,6 +1076,17 @@ variable "fleet_project" {
   default     = null
 }
 
+variable "fleet_membership_type" {
+  description = "(Optional) Membership type of the cluster in the fleet. The only available option is `LIGHTWEIGHT`, which supports only lightweight compatible features such as rollout sequencing. If unset, a regular membership supporting all fleet features is created. Only used when `fleet_project` is set."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.fleet_membership_type == null || var.fleet_membership_type == "LIGHTWEIGHT"
+    error_message = "fleet_membership_type must be null or \"LIGHTWEIGHT\"."
+  }
+}
+
 variable "logging_variant" {
   description = "(Optional) The type of logging agent that is deployed by default for newly created node pools in the cluster. Valid values include DEFAULT and MAX_THROUGHPUT."
   type        = string
