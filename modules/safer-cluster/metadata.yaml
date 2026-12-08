@@ -25,7 +25,7 @@ spec:
       repo: https://github.com/terraform-google-modules/terraform-google-kubernetes-engine.git
       sourceType: git
       dir: /modules/safer-cluster
-    version: 47.0.0
+    version: 47.1.0
     actuationTool:
       flavor: Terraform
       version: ">=1.3"
@@ -233,6 +233,10 @@ spec:
         description: The number of nodes to create in this cluster's default node pool.
         varType: number
         defaultValue: 0
+      - name: skip_default_node_pool
+        description: Create the cluster without a default node pool instead of creating and then removing it. Requires GKE 1.36.4-gke.1469000 or later.
+        varType: bool
+        defaultValue: false
       - name: node_pools
         description: List of maps containing node pools
         varType: list(map(string))
