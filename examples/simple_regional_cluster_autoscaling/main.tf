@@ -20,6 +20,11 @@ locals {
 
 data "google_client_config" "default" {}
 
+data "google_compute_zones" "available" {
+  project = var.project_id
+  region  = var.region
+}
+
 provider "kubernetes" {
   host                   = "https://${module.gke.endpoint}"
   token                  = data.google_client_config.default.access_token
@@ -67,5 +72,7 @@ module "gke" {
     strategy            = "SURGE"
     max_surge           = 1
     max_unavailable     = 0
+
+    auto_provisioning_locations = slice(sort(data.google_compute_zones.available.names), 0, 2)
   }
 }
