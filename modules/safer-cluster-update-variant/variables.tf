@@ -264,6 +264,7 @@ variable "cluster_autoscaling" {
     auto_repair                  = bool
     auto_upgrade                 = bool
     enable_default_compute_class = optional(bool, false)
+    auto_provisioning_locations  = optional(list(string))
   })
   default = {
     enabled                      = false
