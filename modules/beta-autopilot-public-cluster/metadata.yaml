@@ -355,9 +355,12 @@ spec:
         defaultValue:
           metadata: INCLUDE_ALL_METADATA
       - name: enable_confidential_nodes
-        description: An optional flag to enable confidential node config.
+        description: An optional flag to enable confidential node config. Prefer setting `confidential_instance_type` to explicitly select a technology (`SEV`, `SEV_SNP`, or `TDX`); when only `enable_confidential_nodes = true` is set, GKE defaults to `SEV`.
         varType: bool
         defaultValue: false
+      - name: confidential_instance_type
+        description: The confidential computing technology for nodes (`SEV`, `SEV_SNP`, or `TDX`). When set, enables Confidential GKE Nodes at the cluster level with the specified technology without needing `enable_confidential_nodes`. If omitted while `enable_confidential_nodes` is `true`, GKE defaults to `SEV`.
+        varType: string
       - name: hpa_profile
         description: Enable the Horizontal Pod Autoscaling profile for this cluster. Values are "NONE" and "PERFORMANCE".
         varType: string

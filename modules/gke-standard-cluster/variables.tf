@@ -357,7 +357,8 @@ variable "node_config" {
   description = "Parameters used in creating the default node pool. Generally, this field should not be used at the same time as a `google_container_node_pool` or a `node_pool` block; this configuration is inherited by the default node pool, and can conflict with configuration in the separate resource or block."
   type = object({
     confidential_nodes = optional(object({
-      enabled = bool
+      enabled                    = bool
+      confidential_instance_type = optional(string)
     }))
     disk_size_gb                = optional(number)
     disk_type                   = optional(string)
@@ -483,6 +484,16 @@ variable "node_config" {
     }))
   })
   default = null
+
+  validation {
+    condition     = var.node_config == null ? true : (var.node_config.confidential_nodes == null ? true : (var.node_config.confidential_nodes.confidential_instance_type == null ? true : contains(["SEV", "SEV_SNP", "TDX"], var.node_config.confidential_nodes.confidential_instance_type)))
+    error_message = "Valid values for node_config.confidential_nodes.confidential_instance_type are null, \"SEV\", \"SEV_SNP\", or \"TDX\"."
+  }
+
+  validation {
+    condition     = var.node_config == null ? true : (var.node_config.confidential_nodes == null ? true : (var.node_config.confidential_nodes.confidential_instance_type == null ? true : var.node_config.confidential_nodes.enabled))
+    error_message = "node_config.confidential_nodes.enabled must be true when confidential_instance_type is set."
+  }
 }
 
 variable "node_pool_auto_config" {
@@ -557,7 +568,8 @@ variable "node_pool" {
       resource_manager_tags       = optional(map(string))
       node_group                  = optional(string)
       confidential_nodes = optional(object({
-        enabled = bool
+        enabled                    = bool
+        confidential_instance_type = optional(string)
       }))
       ephemeral_storage_config = optional(object({
         local_ssd_count = number
@@ -709,6 +721,32 @@ variable "node_pool" {
   }))
 
   default = null
+
+  validation {
+    condition = var.node_pool == null ? true : alltrue([
+      for np in var.node_pool : (
+        np.node_config == null ? true : (
+          np.node_config.confidential_nodes == null ? true : (
+            np.node_config.confidential_nodes.confidential_instance_type == null ? true : contains(["SEV", "SEV_SNP", "TDX"], np.node_config.confidential_nodes.confidential_instance_type)
+          )
+        )
+      )
+    ])
+    error_message = "Valid values for node_pool[*].node_config.confidential_nodes.confidential_instance_type are null, \"SEV\", \"SEV_SNP\", or \"TDX\"."
+  }
+
+  validation {
+    condition = var.node_pool == null ? true : alltrue([
+      for np in var.node_pool : (
+        np.node_config == null ? true : (
+          np.node_config.confidential_nodes == null ? true : (
+            np.node_config.confidential_nodes.confidential_instance_type == null ? true : np.node_config.confidential_nodes.enabled
+          )
+        )
+      )
+    ])
+    error_message = "node_pool[*].node_config.confidential_nodes.enabled must be true when confidential_instance_type is set."
+  }
 }
 
 variable "node_pool_defaults" {
@@ -749,9 +787,20 @@ variable "notification_config" {
 variable "confidential_nodes" {
   description = "Configuration for [Confidential Nodes](https://cloud.google.com/kubernetes-engine/docs/how-to/confidential-gke-nodes) feature. "
   type = object({
-    enabled = bool
+    enabled                    = bool
+    confidential_instance_type = optional(string)
   })
   default = null
+
+  validation {
+    condition     = var.confidential_nodes == null ? true : (var.confidential_nodes.confidential_instance_type == null ? true : contains(["SEV", "SEV_SNP", "TDX"], var.confidential_nodes.confidential_instance_type))
+    error_message = "Valid values for confidential_nodes.confidential_instance_type are null, \"SEV\", \"SEV_SNP\", or \"TDX\"."
+  }
+
+  validation {
+    condition     = var.confidential_nodes == null ? true : (var.confidential_nodes.confidential_instance_type == null ? true : var.confidential_nodes.enabled)
+    error_message = "confidential_nodes.enabled must be true when confidential_instance_type is set."
+  }
 }
 
 variable "pod_security_policy_config" {

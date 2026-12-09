@@ -71,7 +71,7 @@ module "gke" {
   network_tags                    = [local.cluster_type]
   deletion_protection             = false
   boot_disk_kms_key               = values(module.kms.keys)[0]
-  enable_confidential_nodes       = true
+  confidential_instance_type      = "SEV"
 
   database_encryption = [
     {

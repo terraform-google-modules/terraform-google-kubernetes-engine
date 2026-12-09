@@ -269,9 +269,20 @@ variable "notification_config" {
 variable "confidential_nodes" {
   description = "Configuration for [Confidential Nodes](https://cloud.google.com/kubernetes-engine/docs/how-to/confidential-gke-nodes) feature. "
   type = object({
-    enabled = bool
+    enabled                    = bool
+    confidential_instance_type = optional(string)
   })
   default = null
+
+  validation {
+    condition     = var.confidential_nodes == null ? true : (var.confidential_nodes.confidential_instance_type == null ? true : contains(["SEV", "SEV_SNP", "TDX"], var.confidential_nodes.confidential_instance_type))
+    error_message = "Valid values for confidential_nodes.confidential_instance_type are null, \"SEV\", \"SEV_SNP\", or \"TDX\"."
+  }
+
+  validation {
+    condition     = var.confidential_nodes == null ? true : (var.confidential_nodes.confidential_instance_type == null ? true : var.confidential_nodes.enabled)
+    error_message = "confidential_nodes.enabled must be true when confidential_instance_type is set."
+  }
 }
 
 variable "pod_security_policy_config" {

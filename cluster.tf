@@ -83,7 +83,8 @@ resource "google_container_cluster" "primary" {
   dynamic "confidential_nodes" {
     for_each = local.confidential_node_config
     content {
-      enabled = confidential_nodes.value.enabled
+      enabled                    = confidential_nodes.value.enabled
+      confidential_instance_type = confidential_nodes.value.confidential_instance_type
     }
   }
 
@@ -1127,9 +1128,10 @@ resource "google_container_node_pool" "pools" {
     }
 
     dynamic "confidential_nodes" {
-      for_each = lookup(each.value, "enable_confidential_nodes", null) != null ? [each.value.enable_confidential_nodes] : []
+      for_each = lookup(each.value, "enable_confidential_nodes", null) != null || lookup(each.value, "confidential_instance_type", null) != null ? [each.value] : []
       content {
-        enabled = confidential_nodes.value
+        enabled                    = lookup(confidential_nodes.value, "confidential_instance_type", null) != null ? true : tobool(lookup(confidential_nodes.value, "enable_confidential_nodes", false))
+        confidential_instance_type = lookup(confidential_nodes.value, "confidential_instance_type", null)
       }
     }
 
@@ -1141,6 +1143,11 @@ resource "google_container_node_pool" "pools" {
   lifecycle {
     ignore_changes = [initial_node_count]
 
+
+    precondition {
+      condition     = lookup(each.value, "confidential_instance_type", null) == null || local.cluster_confidential_instance_type == null || lookup(each.value, "confidential_instance_type", null) == local.cluster_confidential_instance_type
+      error_message = "Node pool confidential_instance_type must match the cluster-level confidential node type."
+    }
   }
 
   timeouts {

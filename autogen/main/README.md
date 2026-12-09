@@ -212,7 +212,8 @@ The node_pools variable takes the following parameters:
 | image_minimum_gc_age | Defines the minimum age for an unused image before it is garbage collected. | null | Optional |
 | image_maximum_gc_age | Defines the maximum age an image can be unused before it is garbage collected. | null | Optional |
 | allowed_unsafe_sysctls | Defines a comma-separated allowlist of unsafe sysctls or sysctl patterns which can be set on the Pods. This should be passed as comma separated string. | null | Optional |
-| enable_confidential_nodes | An optional flag to enable confidential node config. | false | Optional |
+| enable_confidential_nodes | An optional flag to enable confidential node config. Prefer setting `confidential_instance_type` to explicitly select a technology (`SEV`, `SEV_SNP`, or `TDX`); when only `enable_confidential_nodes = true` is set, GKE defaults to `SEV`. | false | Optional |
+| confidential_instance_type | Defines the type of technology used by the confidential node (`SEV`, `SEV_SNP`, or `TDX`). Setting this implicitly enables confidential nodes on the node pool without needing `enable_confidential_nodes`. Only valid on Linux node pools. Changing this value forces node pool recreation. | null | Optional |
 | disk_size_gb | Size of the disk attached to each node, specified in GB. The smallest allowed disk size is 10GB | 100 | Optional |
 | disk_type | Type of the disk attached to each node (e.g. 'pd-standard' or 'pd-ssd') | pd-standard | Optional |
 | provisioned_iops | Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle. For more details, see the [Hyperdisk documentation](https://cloud.google.com/compute/docs/disks/hyperdisks). | null | Optional |
@@ -295,7 +296,7 @@ The node_pools variable takes the following parameters:
 
 ## windows_node_pools variable
 
-The windows_node_pools variable takes the same parameters as [node_pools](#node\_pools-variable) but is reserved for provisioning Windows based node pools only. This variable is introduced to satisfy a [specific requirement](https://cloud.google.com/kubernetes-engine/docs/how-to/creating-a-cluster-windows#create_a_cluster_and_node_pools) for the presence of at least one linux based node pool in the cluster before a windows based node pool can be created.
+The windows_node_pools variable takes the same parameters as [node_pools](#node\_pools-variable) but is reserved for provisioning Windows based node pools only. This variable is introduced to satisfy a [specific requirement](https://cloud.google.com/kubernetes-engine/docs/how-to/creating-a-cluster-windows#create_a_cluster_and_node_pools) for the presence of at least one linux based node pool in the cluster before a windows based node pool can be created. The `confidential_instance_type` parameter is not supported in windows_node_pools.
 
 | Name | Description | Default | Requirement |
 | --- | --- | --- | --- |
