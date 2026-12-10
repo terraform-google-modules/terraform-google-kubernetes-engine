@@ -25,7 +25,7 @@ spec:
       repo: https://github.com/terraform-google-modules/terraform-google-kubernetes-engine.git
       sourceType: git
       dir: /modules/gke-standard-cluster
-    version: 47.0.0
+    version: 47.1.0
     actuationTool:
       flavor: Terraform
       version: ">=1.3"
@@ -363,9 +363,14 @@ spec:
                 start_time     = optional(string)
                 end_time       = optional(string)
                 exclusion_options = optional(object({
-                  scope = optional(string)
+                  scope             = optional(string)
+                  end_time_behavior = optional(string)
                 }))
               })))
+              disruption_budget = optional(object({
+                minor_version_disruption_interval = optional(string)
+                patch_version_disruption_interval = optional(string)
+              }))
             })
       - name: master_auth
         description: The authentication information for accessing the Kubernetes master.

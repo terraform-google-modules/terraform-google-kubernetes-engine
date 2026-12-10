@@ -175,6 +175,9 @@ spec:
         logging_service:
           name: logging_service
           title: Logging Service
+        maintenance_disruption_budget:
+          name: maintenance_disruption_budget
+          title: Maintenance Disruption Budget
         maintenance_end_time:
           name: maintenance_end_time
           title: Maintenance End Time
@@ -271,6 +274,9 @@ spec:
         security_posture_vulnerability_mode:
           name: security_posture_vulnerability_mode
           title: Security Posture Vulnerability Mode
+        skip_default_node_pool:
+          name: skip_default_node_pool
+          title: Skip Default Node Pool
         stub_domains:
           name: stub_domains
           title: Stub Domains
