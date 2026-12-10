@@ -325,9 +325,17 @@ resource "google_container_cluster" "main" {
           dynamic "exclusion_options" {
             for_each = maintenance_exclusion.value.exclusion_options != null ? [maintenance_exclusion.value.exclusion_options] : []
             content {
-              scope = exclusion_options.value.scope
+              scope             = exclusion_options.value.scope
+              end_time_behavior = exclusion_options.value.end_time_behavior
             }
           }
+        }
+      }
+      dynamic "disruption_budget" {
+        for_each = maintenance_policy.value.disruption_budget != null ? [maintenance_policy.value.disruption_budget] : []
+        content {
+          minor_version_disruption_interval = disruption_budget.value.minor_version_disruption_interval
+          patch_version_disruption_interval = disruption_budget.value.patch_version_disruption_interval
         }
       }
     }

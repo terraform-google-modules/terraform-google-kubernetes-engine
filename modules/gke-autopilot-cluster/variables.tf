@@ -179,9 +179,14 @@ variable "maintenance_policy" {
       start_time     = optional(string)
       end_time       = optional(string)
       exclusion_options = optional(object({
-        scope = optional(string)
+        scope             = optional(string)
+        end_time_behavior = optional(string)
       }))
     })))
+    disruption_budget = optional(object({
+      minor_version_disruption_interval = optional(string)
+      patch_version_disruption_interval = optional(string)
+    }))
   })
   default = {
     daily_maintenance_window = {

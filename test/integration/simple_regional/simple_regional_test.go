@@ -26,7 +26,8 @@ import (
 
 func TestSimpleRegional(t *testing.T) {
 	bpt := tft.NewTFBlueprintTest(t,
-		tft.WithRetryableTerraformErrors(testutils.RetryableTransientErrors, 3, 2*time.Minute),
+		tft.WithParallelism(testutils.DefaultTerraformParallelism),
+		tft.WithRetryableTerraformErrors(testutils.RetryableTransientErrors, testutils.RetriesOnTransientErrors, 2*time.Minute),
 	)
 
 	bpt.DefineVerify(func(assert *assert.Assertions) {
@@ -63,6 +64,10 @@ func TestSimpleRegional(t *testing.T) {
 			g.JSONEq(assert, op, pth)
 		}
 		assert.Contains([]string{"RUNNING", "RECONCILING"}, op.Get("status").String())
+
+		exclusion := op.Get("maintenancePolicy.window.maintenanceExclusions.no-minor-until-eos.maintenanceExclusionOptions")
+		assert.Equal("NO_MINOR_UPGRADES", exclusion.Get("scope").String())
+		assert.Equal("UNTIL_END_OF_SUPPORT", exclusion.Get("endTimeBehavior").String())
 	})
 
 	bpt.Test()

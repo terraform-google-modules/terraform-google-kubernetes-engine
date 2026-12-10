@@ -74,16 +74,25 @@ module "gke" {
   // allows for network policy logging of allowed and denied requests to Pods.
   datapath_provider = var.datapath_provider
 
+  // Allow egress NetworkPolicies to match on fully qualified domain names.
+  enable_fqdn_network_policy = var.enable_fqdn_network_policy
+
+  // Allow CiliumClusterwideNetworkPolicy resources (requires Dataplane V2).
+  enable_cilium_clusterwide_network_policy = var.enable_cilium_clusterwide_network_policy
+
   maintenance_start_time = var.maintenance_start_time
   maintenance_end_time   = var.maintenance_end_time
   maintenance_recurrence = var.maintenance_recurrence
   maintenance_exclusions = var.maintenance_exclusions
 
+  maintenance_disruption_budget = var.maintenance_disruption_budget
+
   // We suggest removing the default node pool, as it cannot be modified without
   // destroying the cluster.
   remove_default_node_pool = true
   // If removing the default node pool, initial_node_count should be at least 1.
-  initial_node_count = (var.initial_node_count == 0) ? 1 : var.initial_node_count
+  initial_node_count     = (var.initial_node_count == 0) ? 1 : var.initial_node_count
+  skip_default_node_pool = var.skip_default_node_pool
 
   node_pools                 = var.node_pools
   windows_node_pools         = var.windows_node_pools
@@ -154,6 +163,7 @@ module "gke" {
 
   config_connector                            = var.config_connector
   gke_backup_agent_config                     = var.gke_backup_agent_config
+  enable_secret_manager_addon                 = var.enable_secret_manager_addon
   enable_secret_sync                          = var.enable_secret_sync
   enable_managed_machine_learning_diagnostics = var.enable_managed_machine_learning_diagnostics
 
@@ -185,6 +195,9 @@ module "gke" {
   // Sandbox is needed if the cluster is going to run any untrusted workload (e.g., user submitted code).
   // Sandbox can also provide increased protection in other cases, at some performance cost.
   sandbox_enabled = var.sandbox_enabled
+
+  // Agent Sandbox runs untrusted agent workloads in isolated, gVisor-backed sandboxes.
+  agent_sandbox_enabled = var.agent_sandbox_enabled
 
   // Intranode Visibility enables you to capture flow logs for traffic between pods and create FW rules that apply to traffic between pods.
   enable_intranode_visibility = var.enable_intranode_visibility

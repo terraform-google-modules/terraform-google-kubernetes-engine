@@ -26,7 +26,8 @@ import (
 
 func TestSimpleRegionalPrivateNoPool(t *testing.T) {
 	bpt := tft.NewTFBlueprintTest(t,
-		tft.WithRetryableTerraformErrors(testutils.RetryableTransientErrors, 3, 2*time.Minute),
+		tft.WithParallelism(testutils.DefaultTerraformParallelism),
+		tft.WithRetryableTerraformErrors(testutils.RetryableTransientErrors, testutils.RetriesOnTransientErrors, 2*time.Minute),
 	)
 
 	bpt.DefineVerify(func(assert *assert.Assertions) {
@@ -63,6 +64,10 @@ func TestSimpleRegionalPrivateNoPool(t *testing.T) {
 		}
 
 		assert.Contains([]string{"RUNNING", "RECONCILING"}, op.Get("status").String()) // comes up healthy
+
+		for _, np := range op.Get("nodePools").Array() {
+			assert.NotEqual("default-pool", np.Get("name").String(), "default node pool should not be created")
+		}
 	})
 
 	bpt.Test()

@@ -241,9 +241,9 @@ resource "google_container_cluster" "primary" {
   }
 
   dynamic "service_external_ips_config" {
-    for_each = var.service_external_ips ? [1] : []
+    for_each = var.service_external_ips == null ? [] : [var.service_external_ips]
     content {
-      enabled = var.service_external_ips
+      enabled = service_external_ips_config.value
     }
   }
 
@@ -274,6 +274,13 @@ resource "google_container_cluster" "primary" {
 
       content {
         enabled = gke_backup_agent_config.value.enabled
+      }
+    }
+
+    dynamic "agent_sandbox_config" {
+      for_each = var.agent_sandbox_enabled != null ? [1] : []
+      content {
+        enabled = var.agent_sandbox_enabled
       }
     }
 
@@ -396,9 +403,18 @@ resource "google_container_cluster" "primary" {
         dynamic "exclusion_options" {
           for_each = maintenance_exclusion.value.exclusion_scope == null ? [] : [maintenance_exclusion.value.exclusion_scope]
           content {
-            scope = exclusion_options.value
+            scope             = exclusion_options.value
+            end_time_behavior = maintenance_exclusion.value.exclusion_end_time_behavior
           }
         }
+      }
+    }
+
+    dynamic "disruption_budget" {
+      for_each = var.maintenance_disruption_budget == null ? [] : [var.maintenance_disruption_budget]
+      content {
+        minor_version_disruption_interval = disruption_budget.value.minor_version_disruption_interval
+        patch_version_disruption_interval = disruption_budget.value.patch_version_disruption_interval
       }
     }
   }

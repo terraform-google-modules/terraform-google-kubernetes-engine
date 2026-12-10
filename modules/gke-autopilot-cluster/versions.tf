@@ -20,10 +20,10 @@ terraform {
   required_providers {
     google-beta = {
       source  = "hashicorp/google-beta"
-      version = ">= 7.9.0, < 9"
+      version = ">= 7.12.0, < 9"
     }
   }
   provider_meta "google-beta" {
-    module_name = "blueprints/terraform/terraform-google-kubernetes-engine:gke-node-pool/v46.0.0"
+    module_name = "blueprints/terraform/terraform-google-kubernetes-engine:gke-node-pool/v47.1.0"
   }
 }
