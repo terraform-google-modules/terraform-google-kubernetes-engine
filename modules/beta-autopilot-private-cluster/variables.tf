@@ -104,8 +104,8 @@ variable "http_load_balancing" {
 
 variable "service_external_ips" {
   type        = bool
-  description = "Whether external ips specified by a service will be allowed in this cluster"
-  default     = false
+  description = "Whether external ips specified by a service will be allowed in this cluster. Set to null to leave the setting unmanaged."
+  default     = null
 }
 
 variable "insecure_kubelet_readonly_port_enabled" {
@@ -136,9 +136,14 @@ variable "maintenance_start_time" {
 }
 
 variable "maintenance_exclusions" {
-  type        = list(object({ name = string, start_time = string, end_time = string, exclusion_scope = string }))
+  type        = list(object({ name = string, start_time = string, end_time = optional(string), exclusion_scope = string, exclusion_end_time_behavior = optional(string) }))
   description = "List of maintenance exclusions. A cluster can have up to three"
   default     = []
+
+  validation {
+    condition     = alltrue([for e in var.maintenance_exclusions : e.exclusion_end_time_behavior == null || e.exclusion_scope != null])
+    error_message = "exclusion_end_time_behavior requires exclusion_scope to be set."
+  }
 }
 
 variable "maintenance_end_time" {
@@ -151,6 +156,15 @@ variable "maintenance_recurrence" {
   type        = string
   description = "Frequency of the recurring maintenance window in RFC5545 format."
   default     = ""
+}
+
+variable "maintenance_disruption_budget" {
+  type = object({
+    minor_version_disruption_interval = optional(string)
+    patch_version_disruption_interval = optional(string)
+  })
+  description = "Minimum time between two control plane upgrades of the same type, as a duration in seconds with an `s` suffix (for example `2592000s` for 30 days). `minor_version_disruption_interval` applies to minor version upgrades and `patch_version_disruption_interval` to patch version upgrades."
+  default     = null
 }
 
 variable "ip_range_pods" {
@@ -526,6 +540,12 @@ variable "filestore_csi_driver" {
   default     = false
 }
 
+variable "agent_sandbox_enabled" {
+  type        = bool
+  description = "The status of the Agent Sandbox addon, which isolates untrusted code execution (requires GKE version 1.35.2-gke.1269000 or later)"
+  default     = null
+}
+
 variable "lustre_csi_driver" {
   type        = bool
   description = "The status of the Lustre CSI driver addon, which allows the usage of a Lustre instances as volumes"
@@ -629,7 +649,7 @@ variable "monitoring_enabled_components" {
 
 variable "logging_enabled_components" {
   type        = list(string)
-  description = "List of services to monitor: SYSTEM_COMPONENTS, APISERVER, CONTROLLER_MANAGER, KCP_CONNECTION, KCP_SSHD, KCP_HPA, SCHEDULER, and WORKLOADS. Empty list is default GKE configuration."
+  description = "List of services to monitor: SYSTEM_COMPONENTS, APISERVER, CONTROLLER_MANAGER, KCP_CONNECTION, KCP_SSHD, KCP_HPA, KCP_VPA, SCHEDULER, and WORKLOADS. Empty list is default GKE configuration."
   default     = []
   validation {
     condition = alltrue([
@@ -642,10 +662,11 @@ variable "logging_enabled_components" {
         "KCP_CONNECTION",
         "KCP_SSHD",
         "KCP_HPA",
+        "KCP_VPA",
         "WORKLOADS"
       ], c)
     ])
-    error_message = "Valid values are SYSTEM_COMPONENTS, APISERVER, CONTROLLER_MANAGER, SCHEDULER, KCP_CONNECTION, KCP_SSHD, KCP_HPA and WORKLOADS."
+    error_message = "Valid values are SYSTEM_COMPONENTS, APISERVER, CONTROLLER_MANAGER, SCHEDULER, KCP_CONNECTION, KCP_SSHD, KCP_HPA, KCP_VPA and WORKLOADS."
   }
 }
 

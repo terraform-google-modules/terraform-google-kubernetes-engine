@@ -397,10 +397,11 @@ resource "google_container_cluster" "primary" {
 
 {% if autopilot_cluster != true %}
   dynamic "node_pool_auto_config" {
-    for_each = local.autoscaling_or_compute_class_enabled && (length(var.network_tags) > 0 || length(var.resource_manager_tags) > 0 || var.add_cluster_firewall_rules || local.node_pools_cgroup_mode["all"] != "") ? [1] : []
+    for_each = (var.cluster_autoscaling.enabled && (length(var.network_tags) > 0 || var.add_cluster_firewall_rules)) || (local.autoscaling_or_compute_class_enabled && (length(var.resource_manager_tags) > 0 || local.node_pools_cgroup_mode["all"] != "")) ? [1] : []
     content {
+      # The API accepts network tags only with node auto-provisioning (or Autopilot), not with only the default compute class
       dynamic "network_tags" {
-        for_each = local.autoscaling_or_compute_class_enabled && (length(var.network_tags) > 0 || var.add_cluster_firewall_rules) ? [1] : []
+        for_each = var.cluster_autoscaling.enabled && (length(var.network_tags) > 0 || var.add_cluster_firewall_rules) ? [1] : []
         content {
           tags = var.add_cluster_firewall_rules ? (concat(var.network_tags, [local.cluster_network_tag])) : var.network_tags
         }
@@ -425,9 +426,9 @@ resource "google_container_cluster" "primary" {
   }
 
   dynamic "service_external_ips_config" {
-    for_each = var.service_external_ips ? [1] : []
+    for_each = var.service_external_ips == null ? [] : [var.service_external_ips]
     content {
-      enabled = var.service_external_ips
+      enabled = service_external_ips_config.value
     }
   }
 
@@ -487,6 +488,13 @@ resource "google_container_cluster" "primary" {
 
       content {
         enabled = gke_backup_agent_config.value.enabled
+      }
+    }
+
+    dynamic "agent_sandbox_config" {
+      for_each = var.agent_sandbox_enabled != null ? [1] : []
+      content {
+        enabled = var.agent_sandbox_enabled
       }
     }
 
@@ -635,9 +643,18 @@ resource "google_container_cluster" "primary" {
         dynamic "exclusion_options" {
           for_each = maintenance_exclusion.value.exclusion_scope == null ? [] : [maintenance_exclusion.value.exclusion_scope]
           content {
-            scope = exclusion_options.value
+            scope             = exclusion_options.value
+            end_time_behavior = maintenance_exclusion.value.exclusion_end_time_behavior
           }
         }
+      }
+    }
+
+    dynamic "disruption_budget" {
+      for_each = var.maintenance_disruption_budget == null ? [] : [var.maintenance_disruption_budget]
+      content {
+        minor_version_disruption_interval = disruption_budget.value.minor_version_disruption_interval
+        patch_version_disruption_interval = disruption_budget.value.patch_version_disruption_interval
       }
     }
   }
@@ -676,133 +693,136 @@ resource "google_container_cluster" "primary" {
     delete = lookup(var.timeouts, "delete", "45m")
   }
   {% if autopilot_cluster != true %}
-  node_pool {
-    name               = "default-pool"
-    initial_node_count = var.initial_node_count
+  dynamic "node_pool" {
+    for_each = var.skip_default_node_pool ? [] : [1]
+    content {
+      name               = "default-pool"
+      initial_node_count = var.initial_node_count
 
-    management {
-      auto_repair  = lookup(var.cluster_autoscaling, "auto_repair", true)
-      auto_upgrade = lookup(var.cluster_autoscaling, "auto_upgrade", true)
-    }
-
-    node_config {
-      image_type                  = lookup(local.head_node_pool, "image_type", "COS_CONTAINERD")
-      machine_type                = lookup(local.head_node_pool, "machine_type", "e2-medium")
-      min_cpu_platform            = lookup(local.head_node_pool, "min_cpu_platform", "")
-      enable_confidential_storage = lookup(local.head_node_pool, "enable_confidential_storage", false)
-      disk_type                   = lookup(local.head_node_pool, "disk_type", null)
-
-      dynamic "boot_disk" {
-        for_each = lookup(local.head_node_pool, "provisioned_iops", null) != null || lookup(local.head_node_pool, "provisioned_throughput", null) != null ? [1] : []
-        content {
-          provisioned_iops       = lookup(local.head_node_pool, "provisioned_iops", null)
-          provisioned_throughput = lookup(local.head_node_pool, "provisioned_throughput", null)
-        }
+      management {
+        auto_repair  = lookup(var.cluster_autoscaling, "auto_repair", true)
+        auto_upgrade = lookup(var.cluster_autoscaling, "auto_upgrade", true)
       }
 
-      dynamic "gcfs_config" {
-        for_each = lookup(local.head_node_pool, "enable_gcfs", null) != null ? [local.head_node_pool.enable_gcfs] : []
-        content {
-          enabled = gcfs_config.value
+      node_config {
+        image_type                  = lookup(local.head_node_pool, "image_type", "COS_CONTAINERD")
+        machine_type                = lookup(local.head_node_pool, "machine_type", "e2-medium")
+        min_cpu_platform            = lookup(local.head_node_pool, "min_cpu_platform", "")
+        enable_confidential_storage = lookup(local.head_node_pool, "enable_confidential_storage", false)
+        disk_type                   = lookup(local.head_node_pool, "disk_type", null)
+
+        dynamic "boot_disk" {
+          for_each = lookup(local.head_node_pool, "provisioned_iops", null) != null || lookup(local.head_node_pool, "provisioned_throughput", null) != null ? [1] : []
+          content {
+            provisioned_iops       = lookup(local.head_node_pool, "provisioned_iops", null)
+            provisioned_throughput = lookup(local.head_node_pool, "provisioned_throughput", null)
+          }
         }
-      }
 
-      dynamic "gvnic" {
-        for_each = lookup(local.head_node_pool, "enable_gvnic", false) ? [true] : []
-        content {
-          enabled = gvnic.value
+        dynamic "gcfs_config" {
+          for_each = lookup(local.head_node_pool, "enable_gcfs", null) != null ? [local.head_node_pool.enable_gcfs] : []
+          content {
+            enabled = gcfs_config.value
+          }
         }
-      }
 
-      dynamic "fast_socket" {
-        for_each = lookup(local.head_node_pool, "enable_fast_socket", null) != null ? [local.head_node_pool.enable_fast_socket] : []
-        content {
-          enabled = fast_socket.value
+        dynamic "gvnic" {
+          for_each = lookup(local.head_node_pool, "enable_gvnic", false) ? [true] : []
+          content {
+            enabled = gvnic.value
+          }
         }
-      }
 
-      dynamic "kubelet_config" {
-        for_each = length(setintersection(
-          keys(local.head_node_pool),
-          ["cpu_manager_policy", "cpu_cfs_quota", "cpu_cfs_quota_period", "insecure_kubelet_readonly_port_enabled", "pod_pids_limit", "container_log_max_size", "container_log_max_files", "image_gc_low_threshold_percent", "image_gc_high_threshold_percent", "image_minimum_gc_age", "image_maximum_gc_age", "allowed_unsafe_sysctls", "shutdown_grace_period_seconds", "shutdown_grace_period_critical_pods_seconds", "single_process_oom_kill"]
-        )) != 0 || var.insecure_kubelet_readonly_port_enabled != null ? [1] : []
-
-        content {
-          cpu_manager_policy                          = lookup(local.head_node_pool, "cpu_manager_policy", "static")
-          cpu_cfs_quota                               = lookup(local.head_node_pool, "cpu_cfs_quota", null)
-          cpu_cfs_quota_period                        = lookup(local.head_node_pool, "cpu_cfs_quota_period", null)
-          insecure_kubelet_readonly_port_enabled      = lookup(local.head_node_pool, "insecure_kubelet_readonly_port_enabled", var.insecure_kubelet_readonly_port_enabled) != null ? upper(tostring(lookup(local.head_node_pool, "insecure_kubelet_readonly_port_enabled", var.insecure_kubelet_readonly_port_enabled))) : null
-          pod_pids_limit                              = lookup(local.head_node_pool, "pod_pids_limit", null)
-          container_log_max_size                      = lookup(local.head_node_pool, "container_log_max_size", null)
-          container_log_max_files                     = lookup(local.head_node_pool, "container_log_max_files", null)
-          image_gc_low_threshold_percent              = lookup(local.head_node_pool, "image_gc_low_threshold_percent", null)
-          image_gc_high_threshold_percent             = lookup(local.head_node_pool, "image_gc_high_threshold_percent", null)
-          image_minimum_gc_age                        = lookup(local.head_node_pool, "image_minimum_gc_age", null)
-          image_maximum_gc_age                        = lookup(local.head_node_pool, "image_maximum_gc_age", null)
-          allowed_unsafe_sysctls                      = lookup(local.head_node_pool, "allowed_unsafe_sysctls", null) == null ? null : [for s in split(",", lookup(local.head_node_pool, "allowed_unsafe_sysctls", null)) : trimspace(s)]
-          shutdown_grace_period_seconds               = lookup(local.head_node_pool, "shutdown_grace_period_seconds", null)
-          shutdown_grace_period_critical_pods_seconds = lookup(local.head_node_pool, "shutdown_grace_period_critical_pods_seconds", null)
-          single_process_oom_kill                     = lookup(local.head_node_pool, "single_process_oom_kill", null)
+        dynamic "fast_socket" {
+          for_each = lookup(local.head_node_pool, "enable_fast_socket", null) != null ? [local.head_node_pool.enable_fast_socket] : []
+          content {
+            enabled = fast_socket.value
+          }
         }
-      }
 
-      dynamic "sole_tenant_config" {
-        # node_affinity is currently the only member of sole_tenant_config
-        for_each = lookup(local.head_node_pool, "node_affinity", null) != null ? [true] : []
-        content {
-          dynamic "node_affinity" {
-            for_each = lookup(local.head_node_pool, "node_affinity", null) != null ? [lookup(local.head_node_pool, "node_affinity", null)] : []
-            content {
-              key = lookup(jsondecode(node_affinity.value), "key", null)
-              operator = lookup(jsondecode(node_affinity.value), "operator", null)
-              values = lookup(jsondecode(node_affinity.value), "values", [])
+        dynamic "kubelet_config" {
+          for_each = length(setintersection(
+            keys(local.head_node_pool),
+            ["cpu_manager_policy", "cpu_cfs_quota", "cpu_cfs_quota_period", "insecure_kubelet_readonly_port_enabled", "pod_pids_limit", "container_log_max_size", "container_log_max_files", "image_gc_low_threshold_percent", "image_gc_high_threshold_percent", "image_minimum_gc_age", "image_maximum_gc_age", "allowed_unsafe_sysctls", "shutdown_grace_period_seconds", "shutdown_grace_period_critical_pods_seconds", "single_process_oom_kill"]
+          )) != 0 || var.insecure_kubelet_readonly_port_enabled != null ? [1] : []
+
+          content {
+            cpu_manager_policy                          = lookup(local.head_node_pool, "cpu_manager_policy", "static")
+            cpu_cfs_quota                               = lookup(local.head_node_pool, "cpu_cfs_quota", null)
+            cpu_cfs_quota_period                        = lookup(local.head_node_pool, "cpu_cfs_quota_period", null)
+            insecure_kubelet_readonly_port_enabled      = lookup(local.head_node_pool, "insecure_kubelet_readonly_port_enabled", var.insecure_kubelet_readonly_port_enabled) != null ? upper(tostring(lookup(local.head_node_pool, "insecure_kubelet_readonly_port_enabled", var.insecure_kubelet_readonly_port_enabled))) : null
+            pod_pids_limit                              = lookup(local.head_node_pool, "pod_pids_limit", null)
+            container_log_max_size                      = lookup(local.head_node_pool, "container_log_max_size", null)
+            container_log_max_files                     = lookup(local.head_node_pool, "container_log_max_files", null)
+            image_gc_low_threshold_percent              = lookup(local.head_node_pool, "image_gc_low_threshold_percent", null)
+            image_gc_high_threshold_percent             = lookup(local.head_node_pool, "image_gc_high_threshold_percent", null)
+            image_minimum_gc_age                        = lookup(local.head_node_pool, "image_minimum_gc_age", null)
+            image_maximum_gc_age                        = lookup(local.head_node_pool, "image_maximum_gc_age", null)
+            allowed_unsafe_sysctls                      = lookup(local.head_node_pool, "allowed_unsafe_sysctls", null) == null ? null : [for s in split(",", lookup(local.head_node_pool, "allowed_unsafe_sysctls", null)) : trimspace(s)]
+            shutdown_grace_period_seconds               = lookup(local.head_node_pool, "shutdown_grace_period_seconds", null)
+            shutdown_grace_period_critical_pods_seconds = lookup(local.head_node_pool, "shutdown_grace_period_critical_pods_seconds", null)
+            single_process_oom_kill                     = lookup(local.head_node_pool, "single_process_oom_kill", null)
+          }
+        }
+
+        dynamic "sole_tenant_config" {
+          # node_affinity is currently the only member of sole_tenant_config
+          for_each = lookup(local.head_node_pool, "node_affinity", null) != null ? [true] : []
+          content {
+            dynamic "node_affinity" {
+              for_each = lookup(local.head_node_pool, "node_affinity", null) != null ? [lookup(local.head_node_pool, "node_affinity", null)] : []
+              content {
+                key = lookup(jsondecode(node_affinity.value), "key", null)
+                operator = lookup(jsondecode(node_affinity.value), "operator", null)
+                values = lookup(jsondecode(node_affinity.value), "values", [])
+              }
             }
           }
         }
-      }
 
-      service_account = lookup(local.head_node_pool, "service_account", local.service_account)
+        service_account = lookup(local.head_node_pool, "service_account", local.service_account)
 
-      tags = concat(
-        lookup(local.node_pools_tags, "default_values", [true, true])[0] ? [local.cluster_network_tag] : [],
-        lookup(local.node_pools_tags, "default_values", [true, true])[1] ? ["${local.cluster_network_tag}-default-pool"] : [],
-        lookup(local.node_pools_tags, "all", []),
-        length(var.node_pools) > 0 ? lookup(local.node_pools_tags, local.head_node_pool.name, []) : [],
-      )
+        tags = concat(
+          lookup(local.node_pools_tags, "default_values", [true, true])[0] ? [local.cluster_network_tag] : [],
+          lookup(local.node_pools_tags, "default_values", [true, true])[1] ? ["${local.cluster_network_tag}-default-pool"] : [],
+          lookup(local.node_pools_tags, "all", []),
+          length(var.node_pools) > 0 ? lookup(local.node_pools_tags, local.head_node_pool.name, []) : [],
+        )
 
-      logging_variant = lookup(local.head_node_pool, "logging_variant", "DEFAULT")
+        logging_variant = lookup(local.head_node_pool, "logging_variant", "DEFAULT")
 
-      dynamic "workload_metadata_config" {
-        for_each = local.cluster_node_metadata_config
+        dynamic "workload_metadata_config" {
+          for_each = local.cluster_node_metadata_config
 
-        content {
-          mode = workload_metadata_config.value.mode
+          content {
+            mode = workload_metadata_config.value.mode
+          }
         }
-      }
 
-      metadata = local.node_pools_metadata["all"]
+        metadata = local.node_pools_metadata["all"]
 
-      {% if beta_cluster %}
-      dynamic "sandbox_config" {
-        for_each = tobool((lookup(local.head_node_pool, "sandbox_enabled", var.sandbox_enabled))) ? ["gvisor"] : []
-        content {
-          sandbox_type = sandbox_config.value
+        {% if beta_cluster %}
+        dynamic "sandbox_config" {
+          for_each = tobool((lookup(local.head_node_pool, "sandbox_enabled", var.sandbox_enabled))) ? ["gvisor"] : []
+          content {
+            sandbox_type = sandbox_config.value
+          }
         }
+
+        {% endif %}
+        boot_disk_kms_key = lookup(local.head_node_pool, "boot_disk_kms_key", var.boot_disk_kms_key)
+
+        storage_pools = lookup(local.head_node_pool, "storage_pools", null) != null ? [local.head_node_pool.storage_pools] : []
+
+        shielded_instance_config {
+          enable_secure_boot          = lookup(local.head_node_pool, "enable_secure_boot", false)
+          enable_integrity_monitoring = lookup(local.head_node_pool, "enable_integrity_monitoring", true)
+        }
+
+        local_ssd_encryption_mode = lookup(local.head_node_pool, "local_ssd_encryption_mode", null)
+        max_run_duration          = lookup(local.head_node_pool, "max_run_duration", null)
+        flex_start                = lookup(local.head_node_pool, "flex_start", null)
       }
-
-      {% endif %}
-      boot_disk_kms_key = lookup(local.head_node_pool, "boot_disk_kms_key", var.boot_disk_kms_key)
-
-      storage_pools = lookup(local.head_node_pool, "storage_pools", null) != null ? [local.head_node_pool.storage_pools] : []
-
-      shielded_instance_config {
-        enable_secure_boot          = lookup(local.head_node_pool, "enable_secure_boot", false)
-        enable_integrity_monitoring = lookup(local.head_node_pool, "enable_integrity_monitoring", true)
-      }
-
-      local_ssd_encryption_mode = lookup(local.head_node_pool, "local_ssd_encryption_mode", null)
-      max_run_duration          = lookup(local.head_node_pool, "max_run_duration", null)
-      flex_start                = lookup(local.head_node_pool, "flex_start", null)
     }
   }
   {% endif %}
@@ -867,7 +887,7 @@ resource "google_container_cluster" "primary" {
   }
 
   {% if autopilot_cluster != true %}
-  remove_default_node_pool = var.remove_default_node_pool
+  remove_default_node_pool = var.skip_default_node_pool ? null : var.remove_default_node_pool
   {% endif %}
 
   dynamic "database_encryption" {
@@ -1156,7 +1176,7 @@ resource "google_container_node_pool" "windows_pools" {
   }
 
   dynamic "queued_provisioning" {
-    for_each = lookup(each.value, "queued_provisioning", false) ? [true] : []
+    for_each = lookup(each.value, "queued_provisioning", null) != null ? [true] : []
     content {
       enabled = lookup(each.value, "queued_provisioning", null)
     }
@@ -1318,7 +1338,7 @@ resource "google_container_node_pool" "windows_pools" {
     }
 
     dynamic "advanced_machine_features" {
-      for_each = lookup(each.value, "threads_per_core", 0) > 0 || lookup(each.value, "enable_nested_virtualization", false) || lookup(each.value, "performance_monitoring_unit", null) != null ? [1] : []
+      for_each = lookup(each.value, "threads_per_core", null) != null || lookup(each.value, "enable_nested_virtualization", null) != null || lookup(each.value, "performance_monitoring_unit", null) != null ? [1] : []
       content {
         threads_per_core             = lookup(each.value, "threads_per_core", 0)
         enable_nested_virtualization = lookup(each.value, "enable_nested_virtualization", null)

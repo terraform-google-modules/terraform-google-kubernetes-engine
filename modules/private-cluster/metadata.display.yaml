@@ -49,6 +49,9 @@ spec:
         additive_vpc_scope_dns_domain:
           name: additive_vpc_scope_dns_domain
           title: Additive Vpc Scope Dns Domain
+        agent_sandbox_enabled:
+          name: agent_sandbox_enabled
+          title: Agent Sandbox Enabled
         anonymous_authentication_config_mode:
           name: anonymous_authentication_config_mode
           title: Anonymous Authentication Config Mode
@@ -283,6 +286,9 @@ spec:
         lustre_csi_driver:
           name: lustre_csi_driver
           title: Lustre Csi Driver
+        maintenance_disruption_budget:
+          name: maintenance_disruption_budget
+          title: Maintenance Disruption Budget
         maintenance_end_time:
           name: maintenance_end_time
           title: Maintenance End Time
@@ -457,6 +463,9 @@ spec:
         shadow_firewall_rules_priority:
           name: shadow_firewall_rules_priority
           title: Shadow Firewall Rules Priority
+        skip_default_node_pool:
+          name: skip_default_node_pool
+          title: Skip Default Node Pool
         stack_type:
           name: stack_type
           title: Stack Type
