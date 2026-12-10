@@ -663,7 +663,7 @@ resource "google_container_cluster" "primary" {
     }
 
     {% if autopilot_cluster != true %}
-    ignore_changes = [node_pool, initial_node_count, resource_labels["asmv"]]
+    ignore_changes = [node_pool, initial_node_count, resource_labels["asmv"]{% if ignore_maintenance_exclusions %}, maintenance_policy[0].maintenance_exclusion{% endif %}]
     {% endif %}
   }
 

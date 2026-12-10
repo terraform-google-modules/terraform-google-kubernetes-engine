@@ -44,6 +44,14 @@ The implications of this are that:
 - You will indeed need sufficient IP space (and compute capacity) to create both node pools
 
 {% endif %}
+{% if ignore_maintenance_exclusions %}
+## Externally managed maintenance exclusions
+
+Use this variant when an external system manages maintenance exclusions after cluster creation.
+Terraform uses `maintenance_exclusions` when creating the cluster and ignores changes to those
+exclusions during updates. Terraform continues to manage the regular maintenance window.
+
+{% endif %}
 ## Compatibility
 
 This module is meant for use with Terraform 1.3+ and tested using Terraform 1.14+.
