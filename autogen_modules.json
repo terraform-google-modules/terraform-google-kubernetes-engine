@@ -54,6 +54,17 @@
   },
   {
     "template_folder": "./autogen/main",
+    "path": "./modules/beta-private-cluster-update-variant-external-exclusions",
+    "options": {
+      "module_path": "//modules/beta-private-cluster-update-variant-external-exclusions",
+      "private_cluster": true,
+      "update_variant": true,
+      "beta_cluster": true,
+      "ignore_maintenance_exclusions": true
+    }
+  },
+  {
+    "template_folder": "./autogen/main",
     "path": "./modules/beta-public-cluster",
     "options": {
       "module_path": "//modules/beta-public-cluster",
