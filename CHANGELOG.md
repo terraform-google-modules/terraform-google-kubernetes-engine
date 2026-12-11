@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Extending the adopted spec, each change should have a link to its corresponding pull request appended.
 
+## [47.2.0](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/compare/v47.1.0...v47.2.0) (2026-12-11)
+
+
+### Features
+
+* add maintenance_disruption_budget to cluster modules ([#2702](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2702)) ([16dd806](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/16dd8068ce30e631f23b48c536f20b8d20075a05))
+* add skip_default_node_pool to create clusters without a default node pool ([#2714](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2714)) ([f2b3f1b](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/f2b3f1b1faf0b84f7421978e2c033bb2d73e1814))
+* add subnetwork support to node pool network_config ([#2632](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2632)) ([5e0e523](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/5e0e523e7c23db143caa253b07189982442c77f0))
+
 ## [47.1.0](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/compare/v47.0.0...v47.1.0) (2026-11-24)
 
 
