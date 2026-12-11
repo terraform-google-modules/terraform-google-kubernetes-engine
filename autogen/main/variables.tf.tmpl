@@ -382,6 +382,7 @@ variable "cluster_autoscaling" {
     enable_secure_boot           = optional(bool, false)
     enable_integrity_monitoring  = optional(bool, true)
     enable_default_compute_class = optional(bool,false)
+    auto_provisioning_locations  = optional(list(string))
   })
   default = {
     enabled                      = false
