@@ -196,12 +196,39 @@ variable "node_pools" {
       name = "default-node-pool"
     },
   ]
+
+  validation {
+    condition = alltrue([
+      for np in var.node_pools : (
+        lookup(np, "confidential_instance_type", null) == null
+        ? true
+        : contains(["SEV", "SEV_SNP", "TDX"], lookup(np, "confidential_instance_type", ""))
+      )
+    ])
+    error_message = "Valid values for confidential_instance_type in node_pools are null, \"SEV\", \"SEV_SNP\", or \"TDX\"."
+  }
+
+  validation {
+    condition = alltrue([
+      for np in var.node_pools : (
+        lookup(np, "confidential_instance_type", null) == null || lookup(np, "enable_confidential_nodes", null) == null
+        ? true
+        : try(tobool(lookup(np, "enable_confidential_nodes", true)), false)
+      )
+    ])
+    error_message = "Cannot set enable_confidential_nodes = false when confidential_instance_type is specified in node_pools."
+  }
 }
 
 variable "windows_node_pools" {
   type        = list(map(string))
   description = "List of maps containing Windows node pools"
   default     = []
+
+  validation {
+    condition     = alltrue([for np in var.windows_node_pools : lookup(np, "confidential_instance_type", null) == null])
+    error_message = "confidential_instance_type is not supported in windows_node_pools."
+  }
 }
 
 variable "node_pools_labels" {
@@ -629,8 +656,19 @@ variable "shadow_firewall_rules_log_config" {
 
 variable "enable_confidential_nodes" {
   type        = bool
-  description = "An optional flag to enable confidential node config."
+  description = "An optional flag to enable confidential node config. Prefer setting `confidential_instance_type` to explicitly select a technology (`SEV`, `SEV_SNP`, or `TDX`); when only `enable_confidential_nodes = true` is set, GKE defaults to `SEV`."
   default     = false
+}
+
+variable "confidential_instance_type" {
+  type        = string
+  description = "The confidential computing technology for nodes (`SEV`, `SEV_SNP`, or `TDX`). When set, enables Confidential GKE Nodes at the cluster level with the specified technology without needing `enable_confidential_nodes`. If omitted while `enable_confidential_nodes` is `true`, GKE defaults to `SEV`."
+  default     = null
+
+  validation {
+    condition     = var.confidential_instance_type == null ? true : contains(["SEV", "SEV_SNP", "TDX"], var.confidential_instance_type)
+    error_message = "Valid values for confidential_instance_type are null, \"SEV\", \"SEV_SNP\", or \"TDX\"."
+  }
 }
 
 variable "hpa_profile" {

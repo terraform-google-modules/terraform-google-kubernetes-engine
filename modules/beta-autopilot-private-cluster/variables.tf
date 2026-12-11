@@ -416,8 +416,19 @@ variable "shadow_firewall_rules_log_config" {
 
 variable "enable_confidential_nodes" {
   type        = bool
-  description = "An optional flag to enable confidential node config."
+  description = "An optional flag to enable confidential node config. Prefer setting `confidential_instance_type` to explicitly select a technology (`SEV`, `SEV_SNP`, or `TDX`); when only `enable_confidential_nodes = true` is set, GKE defaults to `SEV`."
   default     = false
+}
+
+variable "confidential_instance_type" {
+  type        = string
+  description = "The confidential computing technology for nodes (`SEV`, `SEV_SNP`, or `TDX`). When set, enables Confidential GKE Nodes at the cluster level with the specified technology without needing `enable_confidential_nodes`. If omitted while `enable_confidential_nodes` is `true`, GKE defaults to `SEV`."
+  default     = null
+
+  validation {
+    condition     = var.confidential_instance_type == null ? true : contains(["SEV", "SEV_SNP", "TDX"], var.confidential_instance_type)
+    error_message = "Valid values for confidential_instance_type are null, \"SEV\", \"SEV_SNP\", or \"TDX\"."
+  }
 }
 
 variable "hpa_profile" {

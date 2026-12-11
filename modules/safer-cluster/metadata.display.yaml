@@ -58,6 +58,9 @@ spec:
         compute_engine_service_account:
           name: compute_engine_service_account
           title: Compute Engine Service Account
+        confidential_instance_type:
+          name: confidential_instance_type
+          title: Confidential Instance Type
         config_connector:
           name: config_connector
           title: Config Connector

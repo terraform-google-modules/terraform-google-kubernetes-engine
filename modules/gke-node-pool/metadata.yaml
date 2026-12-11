@@ -193,7 +193,8 @@ spec:
         varType: |-
           object({
               confidential_nodes = optional(object({
-                enabled = bool
+                enabled                    = bool
+                confidential_instance_type = optional(string)
               }))
               disk_size_gb                = optional(number)
               disk_type                   = optional(string)

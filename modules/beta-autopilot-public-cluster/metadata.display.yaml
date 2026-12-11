@@ -67,6 +67,9 @@ spec:
         cluster_resource_labels:
           name: cluster_resource_labels
           title: Cluster Resource Labels
+        confidential_instance_type:
+          name: confidential_instance_type
+          title: Confidential Instance Type
         configure_ip_masq:
           name: configure_ip_masq
           title: Configure Ip Masq

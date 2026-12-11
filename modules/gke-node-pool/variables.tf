@@ -95,7 +95,8 @@ variable "node_config" {
   description = "Parameters used in creating the node pool."
   type = object({
     confidential_nodes = optional(object({
-      enabled = bool
+      enabled                    = bool
+      confidential_instance_type = optional(string)
     }))
     disk_size_gb                = optional(number)
     disk_type                   = optional(string)
@@ -231,6 +232,16 @@ variable "node_config" {
     kubelet_config = {
       insecure_kubelet_readonly_port_enabled = false
     }
+  }
+
+  validation {
+    condition     = var.node_config == null ? true : (var.node_config.confidential_nodes == null ? true : (var.node_config.confidential_nodes.confidential_instance_type == null ? true : contains(["SEV", "SEV_SNP", "TDX"], var.node_config.confidential_nodes.confidential_instance_type)))
+    error_message = "Valid values for node_config.confidential_nodes.confidential_instance_type are null, \"SEV\", \"SEV_SNP\", or \"TDX\"."
+  }
+
+  validation {
+    condition     = var.node_config == null ? true : (var.node_config.confidential_nodes == null ? true : (var.node_config.confidential_nodes.confidential_instance_type == null ? true : var.node_config.confidential_nodes.enabled))
+    error_message = "node_config.confidential_nodes.enabled must be true when confidential_instance_type is set."
   }
 }
 
