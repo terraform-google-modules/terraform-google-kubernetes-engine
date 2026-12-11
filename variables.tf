@@ -645,6 +645,22 @@ variable "enable_secret_manager_addon" {
   default     = false
 }
 
+variable "enable_secret_sync" {
+  description = "Enable the Secret Sync add-on for this cluster."
+  type        = bool
+  default     = false
+}
+
+variable "secret_sync_rotation_config" {
+  description = "Secret Sync rotation configuration. Requires enable_secret_sync to be true. The default rotation interval is 120s and the minimum is 60s."
+  type = object({
+    enabled           = bool
+    rotation_interval = optional(string)
+  })
+  default = null
+}
+
+
 variable "enable_fqdn_network_policy" {
   type        = bool
   description = "Enable FQDN Network Policies on the cluster"

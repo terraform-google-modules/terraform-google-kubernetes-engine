@@ -541,6 +541,15 @@ variable "enable_secret_sync" {
   default     = false
 }
 
+variable "secret_sync_rotation_config" {
+  description = "Secret Sync rotation configuration. Requires enable_secret_sync to be true. The default rotation interval is 120s and the minimum is 60s."
+  type = object({
+    enabled           = bool
+    rotation_interval = optional(string)
+  })
+  default = null
+}
+
 variable "enable_managed_machine_learning_diagnostics" {
   type        = bool
   description = "(beta) Enable Managed Machine Learning Diagnostics on the cluster."

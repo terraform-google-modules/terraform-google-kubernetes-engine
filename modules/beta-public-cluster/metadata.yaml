@@ -548,6 +548,13 @@ spec:
         description: Enable the Secret Sync add-on for this cluster.
         varType: bool
         defaultValue: false
+      - name: secret_sync_rotation_config
+        description: Secret Sync rotation configuration. Requires enable_secret_sync to be true. The default rotation interval is 120s and the minimum is 60s.
+        varType: |-
+          object({
+              enabled           = bool
+              rotation_interval = optional(string)
+            })
       - name: enable_managed_machine_learning_diagnostics
         description: (beta) Enable Managed Machine Learning Diagnostics on the cluster.
         varType: bool
