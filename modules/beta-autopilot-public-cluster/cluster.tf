@@ -347,7 +347,8 @@ resource "google_container_cluster" "primary" {
   dynamic "fleet" {
     for_each = var.fleet_project != null ? [1] : []
     content {
-      project = var.fleet_project
+      project         = var.fleet_project
+      membership_type = var.fleet_membership_type
     }
   }
 

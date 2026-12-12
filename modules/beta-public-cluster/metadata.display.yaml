@@ -217,6 +217,9 @@ spec:
         firewall_priority:
           name: firewall_priority
           title: Firewall Priority
+        fleet_membership_type:
+          name: fleet_membership_type
+          title: Fleet Membership Type
         fleet_project:
           name: fleet_project
           title: Fleet Project
