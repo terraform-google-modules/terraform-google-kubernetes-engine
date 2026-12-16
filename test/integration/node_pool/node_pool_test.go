@@ -60,6 +60,10 @@ func TestNodePool(t *testing.T) {
 		testutils.TGKEAssertGolden(assert, g, &cluster, []string{"pool-01", "pool-02", "pool-03", "pool-04", "pool-05"}, []string{"monitoringConfig.componentConfig.enableComponents"}) // TODO: enableComponents is UL
 		assert.Contains([]string{"RUNNING", "RECONCILING"}, cluster.Get("status").String())
 
+		// Confidential node pool assertion (pool-07 is excluded from the golden check above)
+		assert.True(cluster.Get("nodePools.#(name==pool-07).config.confidentialNodes.enabled").Bool(), "pool-07 should have confidential nodes enabled")
+		assert.Equal("TDX", cluster.Get("nodePools.#(name==pool-07).config.confidentialNodes.confidentialInstanceType").String(), "pool-07 should use the TDX confidential instance type")
+
 		// Resource Manager Tag Assertions
 		// TGKEAssertGolden doesn't work work with sanitized keys
 		tagKeyPath := fmt.Sprintf("nodePoolAutoConfig.resourceManagerTags.tags.%s/key-%s", projectId, randomString)

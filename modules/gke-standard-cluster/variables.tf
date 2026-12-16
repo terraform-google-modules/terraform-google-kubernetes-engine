@@ -491,7 +491,7 @@ variable "node_config" {
   }
 
   validation {
-    condition     = var.node_config == null ? true : (var.node_config.confidential_nodes == null ? true : (var.node_config.confidential_nodes.confidential_instance_type == null ? true : var.node_config.confidential_nodes.enabled))
+    condition     = var.node_config == null ? true : (var.node_config.confidential_nodes == null ? true : (var.node_config.confidential_nodes.confidential_instance_type == null ? true : var.node_config.confidential_nodes.enabled == true))
     error_message = "node_config.confidential_nodes.enabled must be true when confidential_instance_type is set."
   }
 }
@@ -740,7 +740,7 @@ variable "node_pool" {
       for np in var.node_pool : (
         np.node_config == null ? true : (
           np.node_config.confidential_nodes == null ? true : (
-            np.node_config.confidential_nodes.confidential_instance_type == null ? true : np.node_config.confidential_nodes.enabled
+            np.node_config.confidential_nodes.confidential_instance_type == null ? true : np.node_config.confidential_nodes.enabled == true
           )
         )
       )
@@ -798,7 +798,7 @@ variable "confidential_nodes" {
   }
 
   validation {
-    condition     = var.confidential_nodes == null ? true : (var.confidential_nodes.confidential_instance_type == null ? true : var.confidential_nodes.enabled)
+    condition     = var.confidential_nodes == null ? true : (var.confidential_nodes.confidential_instance_type == null ? true : var.confidential_nodes.enabled == true)
     error_message = "confidential_nodes.enabled must be true when confidential_instance_type is set."
   }
 }

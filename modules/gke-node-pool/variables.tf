@@ -240,7 +240,7 @@ variable "node_config" {
   }
 
   validation {
-    condition     = var.node_config == null ? true : (var.node_config.confidential_nodes == null ? true : (var.node_config.confidential_nodes.confidential_instance_type == null ? true : var.node_config.confidential_nodes.enabled))
+    condition     = var.node_config == null ? true : (var.node_config.confidential_nodes == null ? true : (var.node_config.confidential_nodes.confidential_instance_type == null ? true : var.node_config.confidential_nodes.enabled == true))
     error_message = "node_config.confidential_nodes.enabled must be true when confidential_instance_type is set."
   }
 }

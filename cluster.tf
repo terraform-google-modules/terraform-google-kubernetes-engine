@@ -1146,8 +1146,8 @@ resource "google_container_node_pool" "pools" {
 
 
     precondition {
-      condition     = lookup(each.value, "confidential_instance_type", null) == null || local.cluster_confidential_instance_type == null || lookup(each.value, "confidential_instance_type", null) == local.cluster_confidential_instance_type
-      error_message = "Node pool confidential_instance_type must match the cluster-level confidential node type."
+      condition     = local.node_pool_confidential_instance_types[each.key] == null || local.cluster_confidential_instance_type == null || local.node_pool_confidential_instance_types[each.key] == local.cluster_confidential_instance_type
+      error_message = "Node pool \"${each.key}\" effective confidential node type (${coalesce(local.node_pool_confidential_instance_types[each.key], "none")}) must match the cluster-level confidential node type (${coalesce(local.cluster_confidential_instance_type, "none")})."
     }
   }
 

@@ -60,6 +60,7 @@ module "gke" {
   name                            = "${local.cluster_type}-cluster"
   regional                        = true
   region                          = var.region
+  zones                           = ["${var.region}-a", "${var.region}-b", "${var.region}-c"] # SEV_SNP is not available in us-central1-f
   network                         = module.gcp-network.network_name
   subnetwork                      = local.subnet_names[index(module.gcp-network.subnets_names, local.subnet_name)]
   ip_range_pods                   = local.pods_range_name
@@ -71,7 +72,7 @@ module "gke" {
   network_tags                    = [local.cluster_type]
   deletion_protection             = false
   boot_disk_kms_key               = values(module.kms.keys)[0]
-  confidential_instance_type      = "SEV"
+  confidential_instance_type      = "SEV_SNP"
 
   database_encryption = [
     {

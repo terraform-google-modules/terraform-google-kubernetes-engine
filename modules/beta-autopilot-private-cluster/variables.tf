@@ -422,7 +422,7 @@ variable "enable_confidential_nodes" {
 
 variable "confidential_instance_type" {
   type        = string
-  description = "The confidential computing technology for nodes (`SEV`, `SEV_SNP`, or `TDX`). When set, enables Confidential GKE Nodes at the cluster level with the specified technology without needing `enable_confidential_nodes`. If omitted while `enable_confidential_nodes` is `true`, GKE defaults to `SEV`."
+  description = "The confidential computing technology for nodes (`SEV`, `SEV_SNP`, or `TDX`). Setting this enables Confidential GKE Nodes at the cluster level, even if `enable_confidential_nodes = false` is set explicitly. If omitted while `enable_confidential_nodes` is `true`, GKE defaults to `SEV`. Adding or changing this value forces cluster recreation. Unsetting it later leaves the `Optional + Computed` `confidential_nodes` block in state with no diff, unless `enable_confidential_nodes = true` remains set while removing `SEV_SNP` or `TDX`, which forces recreation."
   default     = null
 
   validation {
