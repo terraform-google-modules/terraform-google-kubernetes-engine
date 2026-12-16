@@ -298,6 +298,9 @@ spec:
         lustre_csi_driver:
           name: lustre_csi_driver
           title: Lustre Csi Driver
+        maintenance_disruption_budget:
+          name: maintenance_disruption_budget
+          title: Maintenance Disruption Budget
         maintenance_end_time:
           name: maintenance_end_time
           title: Maintenance End Time
@@ -466,6 +469,9 @@ spec:
         shadow_firewall_rules_priority:
           name: shadow_firewall_rules_priority
           title: Shadow Firewall Rules Priority
+        skip_default_node_pool:
+          name: skip_default_node_pool
+          title: Skip Default Node Pool
         stack_type:
           name: stack_type
           title: Stack Type
