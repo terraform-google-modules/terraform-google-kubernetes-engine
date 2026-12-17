@@ -526,9 +526,12 @@ spec:
         varType: bool
         defaultValue: true
       - name: enable_confidential_nodes
-        description: An optional flag to enable confidential node config.
+        description: An optional flag to enable confidential node config. Prefer setting `confidential_instance_type` to explicitly select a technology (`SEV`, `SEV_SNP`, or `TDX`); when only `enable_confidential_nodes = true` is set, GKE defaults to `SEV`.
         varType: bool
         defaultValue: false
+      - name: confidential_instance_type
+        description: The confidential computing technology for nodes (`SEV`, `SEV_SNP`, or `TDX`). Setting this enables Confidential GKE Nodes at the cluster level, even if `enable_confidential_nodes = false` is set explicitly. If omitted while `enable_confidential_nodes` is `true`, GKE defaults to `SEV`. Adding or changing this value forces cluster recreation. Unsetting it later leaves the `Optional + Computed` `confidential_nodes` block in state with no diff, unless `enable_confidential_nodes = true` remains set while removing `SEV_SNP` or `TDX`, which forces recreation.
+        varType: string
       - name: user_managed_keys_config
         description: The User Managed Keys configuration for the cluster.
         varType: |-

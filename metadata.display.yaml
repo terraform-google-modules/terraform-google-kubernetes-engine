@@ -78,6 +78,9 @@ spec:
         cluster_resource_labels:
           name: cluster_resource_labels
           title: Cluster Resource Labels
+        confidential_instance_type:
+          name: confidential_instance_type
+          title: Confidential Instance Type
         config_connector:
           name: config_connector
           title: Config Connector
