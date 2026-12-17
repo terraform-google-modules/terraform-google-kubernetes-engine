@@ -188,7 +188,18 @@ locals {
   cluster_workload_identity_config = !local.workload_identity_enabled ? [] : var.identity_namespace == "enabled" ? [{
     workload_pool = "${var.project_id}.svc.id.goog" }] : [{ workload_pool = var.identity_namespace
   }]
-  confidential_node_config             = var.enable_confidential_nodes == true ? [{ enabled = true }] : []
+  confidential_node_config = var.enable_confidential_nodes == true || var.confidential_instance_type != null ? [{
+    enabled                    = true
+    confidential_instance_type = var.confidential_instance_type
+  }] : []
+  cluster_confidential_instance_type = var.confidential_instance_type != null ? var.confidential_instance_type : (var.enable_confidential_nodes == true ? "SEV" : null)
+  node_pool_confidential_instance_types = {
+    for name, np in local.node_pools : name => (
+      lookup(np, "confidential_instance_type", null) != null
+      ? lookup(np, "confidential_instance_type", null)
+      : (try(tobool(lookup(np, "enable_confidential_nodes", null)) == true, false) ? "SEV" : null)
+    )
+  }
   cluster_intranode_visibility_enabled = local.cluster_output_intranode_visbility_enabled
   cluster_identity_service_enabled     = local.cluster_output_identity_service_enabled
   cluster_secret_manager_addon_enabled = local.cluster_output_secret_manager_addon_enabled

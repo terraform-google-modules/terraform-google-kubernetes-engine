@@ -88,6 +88,9 @@ spec:
         cluster_telemetry_type:
           name: cluster_telemetry_type
           title: Cluster Telemetry Type
+        confidential_instance_type:
+          name: confidential_instance_type
+          title: Confidential Instance Type
         config_connector:
           name: config_connector
           title: Config Connector

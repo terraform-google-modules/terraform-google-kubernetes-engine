@@ -337,7 +337,8 @@ spec:
         description: "Configuration for [Confidential Nodes](https://cloud.google.com/kubernetes-engine/docs/how-to/confidential-gke-nodes) feature. "
         varType: |-
           object({
-              enabled = bool
+              enabled                    = bool
+              confidential_instance_type = optional(string)
             })
       - name: pod_security_policy_config
         description: Configuration for the [PodSecurityPolicy](https://cloud.google.com/kubernetes-engine/docs/how-to/pod-security-policies) feature.
