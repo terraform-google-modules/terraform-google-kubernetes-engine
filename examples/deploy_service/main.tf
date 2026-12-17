@@ -55,7 +55,7 @@ resource "kubernetes_pod" "nginx-example" {
 
   spec {
     container {
-      image = "nginx:1.31.10"
+      image = "nginx:1.31.11"
       name  = "nginx-example"
     }
   }
