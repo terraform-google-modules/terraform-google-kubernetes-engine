@@ -441,8 +441,7 @@ resource "google_container_cluster" "primary" {
       for_each = local.cluster_cloudrun_config
 
       content {
-        disabled           = cloudrun_config.value.disabled
-        load_balancer_type = lookup(cloudrun_config.value, "load_balancer_type", null)
+        disabled = cloudrun_config.value.disabled
       }
     }
   }
