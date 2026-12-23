@@ -24,6 +24,6 @@ terraform {
     }
   }
   provider_meta "google-beta" {
-    module_name = "blueprints/terraform/terraform-google-kubernetes-engine:gke-node-pool/v47.2.0"
+    module_name = "blueprints/terraform/terraform-google-kubernetes-engine:gke-node-pool/v47.3.0"
   }
 }
