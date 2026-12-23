@@ -83,7 +83,8 @@ resource "google_container_cluster" "primary" {
   dynamic "confidential_nodes" {
     for_each = local.confidential_node_config
     content {
-      enabled = confidential_nodes.value.enabled
+      enabled                    = confidential_nodes.value.enabled
+      confidential_instance_type = confidential_nodes.value.confidential_instance_type
     }
   }
 
@@ -854,10 +855,11 @@ resource "google_container_node_pool" "pools" {
   }
 
   dynamic "network_config" {
-    for_each = length(lookup(each.value, "pod_range", "")) > 0 || lookup(each.value, "enable_private_nodes", null) != null || lookup(each.value, "total_egress_bandwidth_tier", null) != null || lookup(each.value, "pod_cidr_overprovision_disabled", null) != null ? [each.value] : []
+    for_each = length(lookup(each.value, "pod_range", "")) > 0 || lookup(each.value, "enable_private_nodes", null) != null || lookup(each.value, "total_egress_bandwidth_tier", null) != null || lookup(each.value, "pod_cidr_overprovision_disabled", null) != null || lookup(each.value, "subnetwork", null) != null ? [each.value] : []
     content {
       pod_range            = lookup(network_config.value, "pod_range", null)
       enable_private_nodes = lookup(network_config.value, "enable_private_nodes", null)
+      subnetwork           = lookup(network_config.value, "subnetwork", null)
 
       dynamic "network_performance_config" {
         for_each = lookup(network_config.value, "total_egress_bandwidth_tier", "") != "" ? [1] : []
@@ -1190,9 +1192,10 @@ resource "google_container_node_pool" "pools" {
     }
 
     dynamic "confidential_nodes" {
-      for_each = lookup(each.value, "enable_confidential_nodes", null) != null ? [each.value.enable_confidential_nodes] : []
+      for_each = lookup(each.value, "enable_confidential_nodes", null) != null || lookup(each.value, "confidential_instance_type", null) != null ? [each.value] : []
       content {
-        enabled = confidential_nodes.value
+        enabled                    = lookup(confidential_nodes.value, "confidential_instance_type", null) != null ? true : tobool(lookup(confidential_nodes.value, "enable_confidential_nodes", false))
+        confidential_instance_type = lookup(confidential_nodes.value, "confidential_instance_type", null)
       }
     }
 
@@ -1204,6 +1207,11 @@ resource "google_container_node_pool" "pools" {
   lifecycle {
     ignore_changes = [initial_node_count]
 
+
+    precondition {
+      condition     = local.node_pool_confidential_instance_types[each.key] == null || local.cluster_confidential_instance_type == null || local.node_pool_confidential_instance_types[each.key] == local.cluster_confidential_instance_type
+      error_message = "Node pool \"${each.key}\" effective confidential node type (${coalesce(local.node_pool_confidential_instance_types[each.key], "none")}) must match the cluster-level confidential node type (${coalesce(local.cluster_confidential_instance_type, "none")})."
+    }
   }
 
   timeouts {
@@ -1264,10 +1272,11 @@ resource "google_container_node_pool" "windows_pools" {
   }
 
   dynamic "network_config" {
-    for_each = length(lookup(each.value, "pod_range", "")) > 0 || lookup(each.value, "enable_private_nodes", null) != null || lookup(each.value, "total_egress_bandwidth_tier", null) != null || lookup(each.value, "pod_cidr_overprovision_disabled", null) != null ? [each.value] : []
+    for_each = length(lookup(each.value, "pod_range", "")) > 0 || lookup(each.value, "enable_private_nodes", null) != null || lookup(each.value, "total_egress_bandwidth_tier", null) != null || lookup(each.value, "pod_cidr_overprovision_disabled", null) != null || lookup(each.value, "subnetwork", null) != null ? [each.value] : []
     content {
       pod_range            = lookup(network_config.value, "pod_range", null)
       enable_private_nodes = lookup(network_config.value, "enable_private_nodes", null)
+      subnetwork           = lookup(network_config.value, "subnetwork", null)
 
       dynamic "network_performance_config" {
         for_each = lookup(network_config.value, "total_egress_bandwidth_tier", "") != "" ? [1] : []
