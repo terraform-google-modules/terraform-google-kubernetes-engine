@@ -291,6 +291,7 @@ variable "cluster_autoscaling" {
     auto_repair                  = bool
     auto_upgrade                 = bool
     enable_default_compute_class = optional(bool, false)
+    min_cpu_platform             = optional(string)
   })
   default = {
     enabled                      = false

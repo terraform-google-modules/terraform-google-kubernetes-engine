@@ -394,6 +394,7 @@ spec:
               enable_secure_boot           = optional(bool, false)
               enable_integrity_monitoring  = optional(bool, true)
               enable_default_compute_class = optional(bool, false)
+              min_cpu_platform             = optional(string)
             })
         defaultValue:
           auto_repair: true
