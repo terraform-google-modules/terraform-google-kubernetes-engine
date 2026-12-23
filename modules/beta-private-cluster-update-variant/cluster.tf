@@ -178,7 +178,7 @@ resource "google_container_cluster" "primary" {
           enable_integrity_monitoring = lookup(var.cluster_autoscaling, "enable_integrity_monitoring", true)
         }
 
-        min_cpu_platform = lookup(var.cluster_autoscaling, "min_cpu_platform", "")
+        min_cpu_platform = lookup(var.cluster_autoscaling, "min_cpu_platform", null)
 
         image_type = lookup(var.cluster_autoscaling, "image_type", "COS_CONTAINERD")
       }
@@ -441,7 +441,8 @@ resource "google_container_cluster" "primary" {
       for_each = local.cluster_cloudrun_config
 
       content {
-        disabled = cloudrun_config.value.disabled
+        disabled           = cloudrun_config.value.disabled
+        load_balancer_type = lookup(cloudrun_config.value, "load_balancer_type", null)
       }
     }
   }
