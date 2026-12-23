@@ -14,6 +14,7 @@
 package simple_regional_cluster_autoscaling
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -59,6 +60,12 @@ func TestSimpleRegionalClusterAutoscaling(t *testing.T) {
 			g.JSONEq(assert, op, pth)
 		}
 		assert.Contains([]string{"RUNNING", "RECONCILING"}, op.Get("status").String())
+
+		napLocations := op.Get("autoscaling.autoprovisioningLocations").Array()
+		assert.Len(napLocations, 2)
+		for _, zone := range napLocations {
+			assert.True(strings.HasPrefix(zone.String(), location+"-"), "auto-provisioning location %s should be in %s", zone.String(), location)
+		}
 
 	})
 
