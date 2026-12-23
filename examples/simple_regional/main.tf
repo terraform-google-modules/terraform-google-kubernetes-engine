@@ -53,4 +53,6 @@ module "gke" {
     exclusion_scope             = "NO_MINOR_UPGRADES"
     exclusion_end_time_behavior = "UNTIL_END_OF_SUPPORT"
   }]
+
+  containerd_registry_hosts = var.containerd_registry_hosts
 }

@@ -98,6 +98,7 @@ module "gke" {
   initial_node_count = (var.initial_node_count == 0) ? 1 : var.initial_node_count
   skip_default_node_pool = var.skip_default_node_pool
 
+  containerd_registry_hosts  = var.containerd_registry_hosts
   node_pools                 = var.node_pools
   windows_node_pools         = var.windows_node_pools
   node_pools_labels          = var.node_pools_labels
