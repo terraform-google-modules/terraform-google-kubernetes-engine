@@ -297,6 +297,7 @@ spec:
               auto_repair                  = bool
               auto_upgrade                 = bool
               enable_default_compute_class = optional(bool, false)
+              min_cpu_platform             = optional(string)
             })
         defaultValue:
           auto_repair: true
