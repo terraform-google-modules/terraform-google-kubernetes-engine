@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Extending the adopted spec, each change should have a link to its corresponding pull request appended.
 
+## [47.3.0](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/compare/v47.2.0...v47.3.0) (2026-12-23)
+
+
+### Features
+
+* add auto_ipam_enabled ([#2690](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2690)) ([aadc8ec](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/aadc8eccb81ed3819fd1201f9904b04e74cc8a31))
+* support GKE Sandbox on the standard cluster modules ([#2693](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2693)) ([22bcab5](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/22bcab5eba6e92cc4f0cec135e1572e7e5a08df5))
+
 ## [47.2.0](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/compare/v47.1.0...v47.2.0) (2026-12-18)
 
 
