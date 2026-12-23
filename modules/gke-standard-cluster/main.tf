@@ -417,7 +417,8 @@ resource "google_container_cluster" "main" {
       dynamic "confidential_nodes" {
         for_each = node_config.value.confidential_nodes != null ? [node_config.value.confidential_nodes] : []
         content {
-          enabled = confidential_nodes.value.enabled
+          enabled                    = confidential_nodes.value.enabled
+          confidential_instance_type = confidential_nodes.value.confidential_instance_type
         }
       }
 
@@ -708,7 +709,8 @@ resource "google_container_cluster" "main" {
           dynamic "confidential_nodes" {
             for_each = node_config.value.confidential_nodes != null ? [node_config.value.confidential_nodes] : []
             content {
-              enabled = confidential_nodes.value.enabled
+              enabled                    = confidential_nodes.value.enabled
+              confidential_instance_type = confidential_nodes.value.confidential_instance_type
             }
           }
 
@@ -1038,7 +1040,8 @@ resource "google_container_cluster" "main" {
   dynamic "confidential_nodes" {
     for_each = var.confidential_nodes != null ? [var.confidential_nodes] : []
     content {
-      enabled = confidential_nodes.value.enabled
+      enabled                    = confidential_nodes.value.enabled
+      confidential_instance_type = confidential_nodes.value.confidential_instance_type
     }
   }
 

@@ -129,6 +129,15 @@ module "gke" {
       machine_type       = "c2-standard-30"
       node_affinity      = "{\"key\": \"compute.googleapis.com/node-group-name\", \"operator\": \"IN\", \"values\": [\"${google_compute_node_group.soletenant-nodes.name}\"]}"
     },
+    {
+      name                       = "pool-07"
+      initial_node_count         = 0
+      min_count                  = 0
+      max_count                  = 1
+      machine_type               = "c3-standard-4"
+      disk_type                  = "pd-balanced"
+      confidential_instance_type = "TDX"
+    },
   ]
 
   node_pools_metadata = {
