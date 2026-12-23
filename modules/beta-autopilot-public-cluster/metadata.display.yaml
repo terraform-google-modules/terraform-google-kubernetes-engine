@@ -58,6 +58,9 @@ spec:
         authenticator_security_group:
           name: authenticator_security_group
           title: Authenticator Security Group
+        auto_ipam_enabled:
+          name: auto_ipam_enabled
+          title: Auto Ipam Enabled
         boot_disk_kms_key:
           name: boot_disk_kms_key
           title: Boot Disk Kms Key
@@ -67,6 +70,9 @@ spec:
         cluster_resource_labels:
           name: cluster_resource_labels
           title: Cluster Resource Labels
+        confidential_instance_type:
+          name: confidential_instance_type
+          title: Confidential Instance Type
         configure_ip_masq:
           name: configure_ip_masq
           title: Configure Ip Masq
@@ -226,6 +232,9 @@ spec:
         lustre_csi_driver:
           name: lustre_csi_driver
           title: Lustre Csi Driver
+        maintenance_disruption_budget:
+          name: maintenance_disruption_budget
+          title: Maintenance Disruption Budget
         maintenance_end_time:
           name: maintenance_end_time
           title: Maintenance End Time

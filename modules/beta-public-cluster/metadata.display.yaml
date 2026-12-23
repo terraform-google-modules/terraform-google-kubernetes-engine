@@ -58,6 +58,9 @@ spec:
         authenticator_security_group:
           name: authenticator_security_group
           title: Authenticator Security Group
+        auto_ipam_enabled:
+          name: auto_ipam_enabled
+          title: Auto Ipam Enabled
         boot_disk_kms_key:
           name: boot_disk_kms_key
           title: Boot Disk Kms Key
@@ -88,6 +91,9 @@ spec:
         cluster_telemetry_type:
           name: cluster_telemetry_type
           title: Cluster Telemetry Type
+        confidential_instance_type:
+          name: confidential_instance_type
+          title: Confidential Instance Type
         config_connector:
           name: config_connector
           title: Config Connector
@@ -298,6 +304,9 @@ spec:
         lustre_csi_driver:
           name: lustre_csi_driver
           title: Lustre Csi Driver
+        maintenance_disruption_budget:
+          name: maintenance_disruption_budget
+          title: Maintenance Disruption Budget
         maintenance_end_time:
           name: maintenance_end_time
           title: Maintenance End Time
@@ -469,6 +478,9 @@ spec:
         shadow_firewall_rules_priority:
           name: shadow_firewall_rules_priority
           title: Shadow Firewall Rules Priority
+        skip_default_node_pool:
+          name: skip_default_node_pool
+          title: Skip Default Node Pool
         stack_type:
           name: stack_type
           title: Stack Type

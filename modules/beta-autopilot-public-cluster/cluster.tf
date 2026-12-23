@@ -75,7 +75,8 @@ resource "google_container_cluster" "primary" {
   dynamic "confidential_nodes" {
     for_each = local.confidential_node_config
     content {
-      enabled = confidential_nodes.value.enabled
+      enabled                    = confidential_nodes.value.enabled
+      confidential_instance_type = confidential_nodes.value.confidential_instance_type
     }
   }
 
@@ -354,6 +355,12 @@ resource "google_container_cluster" "primary" {
   ip_allocation_policy {
     cluster_secondary_range_name  = var.ip_range_pods
     services_secondary_range_name = var.ip_range_services
+    dynamic "auto_ipam_config" {
+      for_each = var.auto_ipam_enabled != null ? [1] : []
+      content {
+        enabled = var.auto_ipam_enabled
+      }
+    }
     dynamic "additional_pod_ranges_config" {
       for_each = length(var.additional_ip_range_pods) != 0 ? [1] : []
       content {
@@ -403,9 +410,18 @@ resource "google_container_cluster" "primary" {
         dynamic "exclusion_options" {
           for_each = maintenance_exclusion.value.exclusion_scope == null ? [] : [maintenance_exclusion.value.exclusion_scope]
           content {
-            scope = exclusion_options.value
+            scope             = exclusion_options.value
+            end_time_behavior = maintenance_exclusion.value.exclusion_end_time_behavior
           }
         }
+      }
+    }
+
+    dynamic "disruption_budget" {
+      for_each = var.maintenance_disruption_budget == null ? [] : [var.maintenance_disruption_budget]
+      content {
+        minor_version_disruption_interval = disruption_budget.value.minor_version_disruption_interval
+        patch_version_disruption_interval = disruption_budget.value.patch_version_disruption_interval
       }
     }
   }

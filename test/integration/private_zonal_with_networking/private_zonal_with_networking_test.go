@@ -79,7 +79,12 @@ func TestPrivateZonalWithNetworking(t *testing.T) {
 				assert.False(np.Get("initialNodeCount").Exists(), "has no initial node count")
 				assert.False(np.Get("autoscaling.enabled").Exists(), "does not have autoscaling enabled")
 			case "default-node-pool":
-				assert.JSONEq(gNp.Get("config").String(), np.Get("config").String())
+				// Assert golden terminal paths (matching testutils.TGKEAssertGolden)
+				// so additive GKE fields such as kubeletConfig.reservedResourcesConfig
+				// don't break verification.
+				for _, pth := range utils.GetTerminalJSONPaths(gNp.Get("config")) {
+					assert.Equalf(gNp.Get("config."+pth).String(), np.Get("config."+pth).String(), "for default-node-pool path config.%s", pth)
+				}
 			}
 		}
 

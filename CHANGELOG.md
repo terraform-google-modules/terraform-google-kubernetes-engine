@@ -6,6 +6,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Extending the adopted spec, each change should have a link to its corresponding pull request appended.
 
+## [47.2.0](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/compare/v47.1.0...v47.2.0) (2026-12-18)
+
+
+### Features
+
+* add maintenance_disruption_budget to cluster modules ([#2702](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2702)) ([16dd806](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/16dd8068ce30e631f23b48c536f20b8d20075a05))
+* add skip_default_node_pool to create clusters without a default node pool ([#2714](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2714)) ([f2b3f1b](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/f2b3f1b1faf0b84f7421978e2c033bb2d73e1814))
+* add subnetwork support to node pool network_config ([#2632](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2632)) ([5e0e523](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/5e0e523e7c23db143caa253b07189982442c77f0))
+* support confidential_instance_type for confidential GKE nodes ([#2722](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2722)) ([2aee3e0](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/2aee3e0d7a8385bc5b297bf6034a76884e8f7524))
+
+
+### Bug Fixes
+
+* include additional subnet ranges in cluster firewalls ([#2665](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2665)) ([4cf2c89](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/4cf2c8981d86e3f8bf827281ea961a7bf172e526))
+
+## [47.1.0](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/compare/v47.0.0...v47.1.0) (2026-11-24)
+
+
+### Features
+
+* Add support for logging component KCP_VPA ([#2637](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2637)) ([793dd8d](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/793dd8d7562a48523ee3cdc312388296f5d10fdb))
+* expose enable_cilium_clusterwide_network_policy on safer-cluster modules ([#2705](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2705)) ([3830b0c](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/3830b0c1f94aebbb51c3952a4300fcfcc722f12f))
+* expose enable_secret_manager_addon on safer-cluster modules ([#2664](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2664)) ([042821a](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/042821a4302204d1fb2b19eb58da7558877c8c48))
+* support end_time_behavior on maintenance exclusions ([#2711](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2711)) ([80776bc](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/80776bcb3495416db0a8ce924a1a91e290aaf188))
+
+
+### Bug Fixes
+
+* network tags rejected on cluster create with only the default compute class enabled ([#2704](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2704)) ([8f6bccf](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/8f6bccf38ec1bf77e7313a81cc7342450a256e29))
+* reduce integration test flakiness and harden shadow firewall ordering ([#2709](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2709)) ([37a24e7](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/37a24e78b3fb5a5a29a14ba4466ad9672958e61b))
+* skip zonal GKE version lookup on regional clusters ([#2657](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2657)) ([889f5ae](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/889f5ae57ce5af5f888e7f6ac6848d3c55f65954))
+* use null checks for queued_provisioning and advanced_machine_features ([#2696](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2696)) ([d470131](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/d470131234bdc9403f85084324fc1a1a765032fb))
+* **workload-identity:** remove cross-type moved block ([#2712](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/issues/2712)) ([6ade0f4](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/commit/6ade0f432fbb64ba7ba6e0ba4a3f680e9241692c))
+
 ## [47.0.0](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/compare/v46.0.0...v47.0.0) (2026-10-30)
 
 

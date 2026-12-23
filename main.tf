@@ -81,7 +81,23 @@ locals {
 
   cluster_subnet_cidr       = var.add_cluster_firewall_rules || var.add_shadow_firewall_rules ? data.google_compute_subnetwork.gke_subnetwork[0].ip_cidr_range : null
   cluster_alias_ranges_cidr = var.add_cluster_firewall_rules || var.add_shadow_firewall_rules ? { for range in toset(data.google_compute_subnetwork.gke_subnetwork[0].secondary_ip_range) : range.range_name => range.ip_cidr_range } : {}
-  pod_all_ip_ranges         = var.add_cluster_firewall_rules || var.add_shadow_firewall_rules ? compact(concat([local.cluster_alias_ranges_cidr[var.ip_range_pods]], [for range in var.additional_ip_range_pods : local.cluster_alias_ranges_cidr[range] if length(range) > 0], [for k, v in merge(local.node_pools, local.windows_node_pools) : local.cluster_alias_ranges_cidr[v.pod_range] if length(lookup(v, "pod_range", "")) > 0])) : []
+  cluster_subnet_cidrs      = var.add_cluster_firewall_rules || var.add_shadow_firewall_rules ? concat([local.cluster_subnet_cidr], [for subnet in data.google_compute_subnetwork.additional_gke_subnetwork : subnet.ip_cidr_range]) : []
+
+  // Secondary range names are only unique within a subnet.
+  cluster_alias_ranges_cidr_by_subnet = merge(
+    { (basename(var.subnetwork)) = local.cluster_alias_ranges_cidr },
+    [for subnet in data.google_compute_subnetwork.additional_gke_subnetwork : {
+      (subnet.name) = { for range in subnet.secondary_ip_range : range.range_name => range.ip_cidr_range }
+    }]...
+  )
+  pod_all_ip_ranges = var.add_cluster_firewall_rules || var.add_shadow_firewall_rules ? compact(concat(
+    [local.cluster_alias_ranges_cidr[var.ip_range_pods]],
+    [for range in var.additional_ip_range_pods : local.cluster_alias_ranges_cidr[range] if length(range) > 0],
+    flatten([for config in var.additional_ip_ranges_config : [
+      for range in config.pod_ipv4_range_names : local.cluster_alias_ranges_cidr_by_subnet[basename(config.subnetwork)][range]
+    ]]),
+    [for k, v in merge(local.node_pools, local.windows_node_pools) : local.cluster_alias_ranges_cidr_by_subnet[basename(coalesce(lookup(v, "subnetwork", null), var.subnetwork))][v.pod_range] if length(lookup(v, "pod_range", "")) > 0],
+  )) : []
 
   cluster_network_policy = var.network_policy ? [{
     enabled  = true
@@ -165,7 +181,18 @@ locals {
   cluster_workload_identity_config = !local.workload_identity_enabled ? [] : var.identity_namespace == "enabled" ? [{
     workload_pool = "${var.project_id}.svc.id.goog" }] : [{ workload_pool = var.identity_namespace
   }]
-  confidential_node_config             = var.enable_confidential_nodes == true ? [{ enabled = true }] : []
+  confidential_node_config = var.enable_confidential_nodes == true || var.confidential_instance_type != null ? [{
+    enabled                    = true
+    confidential_instance_type = var.confidential_instance_type
+  }] : []
+  cluster_confidential_instance_type = var.confidential_instance_type != null ? var.confidential_instance_type : (var.enable_confidential_nodes == true ? "SEV" : null)
+  node_pool_confidential_instance_types = {
+    for name, np in local.node_pools : name => (
+      lookup(np, "confidential_instance_type", null) != null
+      ? lookup(np, "confidential_instance_type", null)
+      : (try(tobool(lookup(np, "enable_confidential_nodes", null)) == true, false) ? "SEV" : null)
+    )
+  }
   cluster_intranode_visibility_enabled = local.cluster_output_intranode_visbility_enabled
   cluster_identity_service_enabled     = local.cluster_output_identity_service_enabled
   cluster_secret_manager_addon_enabled = local.cluster_output_secret_manager_addon_enabled

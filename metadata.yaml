@@ -24,7 +24,7 @@ spec:
     source:
       repo: https://github.com/terraform-google-modules/terraform-google-kubernetes-engine.git
       sourceType: git
-    version: 47.0.0
+    version: 47.2.0
     actuationTool:
       flavor: Terraform
       version: ">=1.3"
@@ -247,7 +247,7 @@ spec:
         defaultValue: "05:00"
       - name: maintenance_exclusions
         description: List of maintenance exclusions. A cluster can have up to three
-        varType: list(object({ name = string, start_time = string, end_time = string, exclusion_scope = string }))
+        varType: list(object({ name = string, start_time = string, end_time = optional(string), exclusion_scope = string, exclusion_end_time_behavior = optional(string) }))
         defaultValue: []
       - name: maintenance_end_time
         description: Time window specified for recurring maintenance operations in RFC3339 format
@@ -257,6 +257,13 @@ spec:
         description: Frequency of the recurring maintenance window in RFC5545 format.
         varType: string
         defaultValue: ""
+      - name: maintenance_disruption_budget
+        description: Minimum time between two control plane upgrades of the same type, as a duration in seconds with an `s` suffix (for example `2592000s` for 30 days). `minor_version_disruption_interval` applies to minor version upgrades and `patch_version_disruption_interval` to patch version upgrades.
+        varType: |-
+          object({
+              minor_version_disruption_interval = optional(string)
+              patch_version_disruption_interval = optional(string)
+            })
       - name: ip_range_pods
         description: The _name_ of the secondary subnet ip range to use for pods
         varType: string
@@ -272,6 +279,9 @@ spec:
       - name: ip_range_services
         description: The _name_ of the secondary subnet range to use for services. If not provided, the default `34.118.224.0/20` range will be used.
         varType: string
+      - name: auto_ipam_enabled
+        description: Whether Auto IPAM is enabled for this cluster. When enabled, GKE manages the IP addresses for nodes and Pods, starting from a smaller range and dynamically adding or removing non-overlapping cluster level ranges as the cluster scales, instead of relying on secondary ranges sized for peak up front. Note that a Pod CIDR range cannot be overprovisioned on a cluster using Auto IPAM. Leave null to use the GKE default.
+        varType: bool
       - name: stack_type
         description: The stack type to use for this cluster. Either `IPV4` or `IPV4_IPV6`. Defaults to `IPV4`.
         varType: string
@@ -562,9 +572,12 @@ spec:
         defaultValue:
           metadata: INCLUDE_ALL_METADATA
       - name: enable_confidential_nodes
-        description: An optional flag to enable confidential node config.
+        description: An optional flag to enable confidential node config. Prefer setting `confidential_instance_type` to explicitly select a technology (`SEV`, `SEV_SNP`, or `TDX`); when only `enable_confidential_nodes = true` is set, GKE defaults to `SEV`.
         varType: bool
         defaultValue: false
+      - name: confidential_instance_type
+        description: The confidential computing technology for nodes (`SEV`, `SEV_SNP`, or `TDX`). Setting this enables Confidential GKE Nodes at the cluster level, even if `enable_confidential_nodes = false` is set explicitly. If omitted while `enable_confidential_nodes` is `true`, GKE defaults to `SEV`. Adding or changing this value forces cluster recreation. Unsetting it later leaves the `Optional + Computed` `confidential_nodes` block in state with no diff, unless `enable_confidential_nodes = true` remains set while removing `SEV_SNP` or `TDX`, which forces recreation.
+        varType: string
       - name: hpa_profile
         description: Enable the Horizontal Pod Autoscaling profile for this cluster. Values are "NONE" and "PERFORMANCE".
         varType: string
@@ -656,6 +669,10 @@ spec:
         defaultValue: 0
       - name: remove_default_node_pool
         description: Remove default node pool while setting up the cluster
+        varType: bool
+        defaultValue: false
+      - name: skip_default_node_pool
+        description: Create the cluster without a default node pool instead of creating and then removing it. Requires GKE 1.36.4-gke.1469000 or later. When true, `remove_default_node_pool` and `initial_node_count` are ignored.
         varType: bool
         defaultValue: false
       - name: disable_legacy_metadata_endpoints
@@ -780,6 +797,10 @@ spec:
       - name: enable_multi_networking
         description: Whether multi-networking is enabled for this cluster
         varType: bool
+      - name: sandbox_enabled
+        description: Enable GKE Sandbox. Requires `image_type` = `COS_CONTAINERD` on the node pools it applies to, and GKE requires at least one node pool without it. Can be set per node pool with the `sandbox_enabled` key in `node_pools`.
+        varType: bool
+        defaultValue: false
       - name: enable_identity_service
         description: "(Optional) Enable the Identity Service component, which allows customers to use external identity providers with the K8S API. NOTE: Starting on July 1, 2025, new Google Cloud organizations that you create won't support Identity Service for GKE."
         varType: bool
