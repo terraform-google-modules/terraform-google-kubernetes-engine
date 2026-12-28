@@ -201,6 +201,8 @@ locals {
   cluster_horizontal_pod_autoscaling_enabled = !local.cluster_output_horizontal_pod_autoscaling_enabled
   cluster_vertical_pod_autoscaling_enabled   = local.cluster_output_vertical_pod_autoscaling_enabled
   workload_identity_enabled                  = !(var.identity_namespace == null || var.identity_namespace == "null")
+  // Universe-prefixed project IDs (e.g. "s3ns:my-project", "eu0:my-project") must become
+  // "my-project.s3ns.svc.id.goog" / "my-project.eu0.svc.id.goog"; unprefixed IDs are unchanged.
   cluster_workload_identity_config = !local.workload_identity_enabled ? [] : var.identity_namespace == "enabled" ? [{
     workload_pool = "${join(".", reverse(split(":", var.project_id)))}.svc.id.goog" }] : [{ workload_pool = var.identity_namespace
   }]

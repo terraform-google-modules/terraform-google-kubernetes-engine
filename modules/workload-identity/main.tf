@@ -26,8 +26,10 @@ locals {
   output_k8s_name      = var.use_existing_k8s_sa ? local.k8s_given_name : kubernetes_service_account_v1.main[0].metadata[0].name
   output_k8s_namespace = var.use_existing_k8s_sa ? var.namespace : kubernetes_service_account_v1.main[0].metadata[0].namespace
 
+  # Universe-prefixed project IDs (e.g. "s3ns:my-project", "eu0:my-project") must become
+  # "my-project.s3ns.svc.id.goog" / "my-project.eu0.svc.id.goog"; unprefixed IDs are unchanged.
   k8s_sa_project_id       = var.k8s_sa_project_id != null ? var.k8s_sa_project_id : var.project_id
-  k8s_sa_gcp_derived_name = "serviceAccount:${local.k8s_sa_project_id}.svc.id.goog[${var.namespace}/${local.output_k8s_name}]"
+  k8s_sa_gcp_derived_name = "serviceAccount:${join(".", reverse(split(":", local.k8s_sa_project_id)))}.svc.id.goog[${var.namespace}/${local.output_k8s_name}]"
 
   sa_binding_additional_project = distinct(flatten([for project, roles in var.additional_projects : [for role in roles : { project_id = project, role_name = role }]]))
 }
