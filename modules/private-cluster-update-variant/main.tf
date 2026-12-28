@@ -16,25 +16,6 @@
 
 // This file was automatically generated from a template in ./autogen/main
 
-/******************************************
-  Get available zones in region
- *****************************************/
-data "google_compute_zones" "available" {
-  count = local.zone_count == 0 ? 1 : 0
-
-  provider = google
-
-  project = var.project_id
-  region  = local.region
-}
-
-resource "random_shuffle" "available_zones" {
-  count = local.zone_count == 0 ? 1 : 0
-
-  input        = data.google_compute_zones.available[0].names
-  result_count = 3
-}
-
 locals {
   // ID of the cluster
   cluster_id = google_container_cluster.primary.id
@@ -42,8 +23,8 @@ locals {
   // location
   location = var.regional ? var.region : var.zones[0]
   region   = var.regional ? var.region : join("-", slice(split("-", var.zones[0]), 0, 2))
-  // for regional cluster - use var.zones if provided, use available otherwise, for zonal cluster use var.zones with first element extracted
-  node_locations = var.regional ? coalescelist(compact(var.zones), try(sort(random_shuffle.available_zones[0].result), [])) : slice(var.zones, 1, length(var.zones))
+  // for regional cluster - use var.zones if provided, let GKE pick default zones otherwise, for zonal cluster use var.zones with first element extracted
+  node_locations = var.regional ? (length(compact(var.zones)) > 0 ? compact(var.zones) : null) : slice(var.zones, 1, length(var.zones))
   // Kubernetes version. The zone data source below is not created for regional
   // clusters, so its attributes must stay in the unused branch of this conditional.
   master_version = var.kubernetes_version != "latest" ? var.kubernetes_version : (
@@ -73,7 +54,6 @@ locals {
   custom_kube_dns_config      = length(keys(var.stub_domains)) > 0
   upstream_nameservers_config = length(var.upstream_nameservers) > 0
   network_project_id          = var.network_project_id != "" ? var.network_project_id : var.project_id
-  zone_count                  = length(var.zones)
   cluster_type                = var.regional ? "regional" : "zonal"
   // auto upgrade by defaults only for regional cluster as long it has multiple masters versus zonal clusters have only have a single master so upgrades are more dangerous.
   // When a release channel is used, node auto-upgrade is enabled and cannot be disabled.
