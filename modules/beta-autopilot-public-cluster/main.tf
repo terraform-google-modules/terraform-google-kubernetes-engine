@@ -16,25 +16,6 @@
 
 // This file was automatically generated from a template in ./autogen/main
 
-/******************************************
-  Get available zones in region
- *****************************************/
-data "google_compute_zones" "available" {
-  count = local.zone_count == 0 ? 1 : 0
-
-  provider = google-beta
-
-  project = var.project_id
-  region  = local.region
-}
-
-resource "random_shuffle" "available_zones" {
-  count = local.zone_count == 0 ? 1 : 0
-
-  input        = data.google_compute_zones.available[0].names
-  result_count = 3
-}
-
 locals {
   // ID of the cluster
   cluster_id = google_container_cluster.primary.id
@@ -42,8 +23,8 @@ locals {
   // location
   location = var.regional ? var.region : var.zones[0]
   region   = var.regional ? var.region : join("-", slice(split("-", var.zones[0]), 0, 2))
-  // for regional cluster - use var.zones if provided, use available otherwise, for zonal cluster use var.zones with first element extracted
-  node_locations = var.regional ? compact(var.zones) : slice(var.zones, 1, length(var.zones))
+  // for regional cluster - use var.zones if provided, let GKE pick default zones otherwise, for zonal cluster use var.zones with first element extracted
+  node_locations = var.regional ? (length(compact(var.zones)) > 0 ? compact(var.zones) : null) : slice(var.zones, 1, length(var.zones))
   // Kubernetes version. The zone data source below is not created for regional
   // clusters, so its attributes must stay in the unused branch of this conditional.
   master_version = var.kubernetes_version != "latest" ? var.kubernetes_version : (
@@ -58,7 +39,6 @@ locals {
 
 
   network_project_id = var.network_project_id != "" ? var.network_project_id : var.project_id
-  zone_count         = length(var.zones)
   cluster_type       = var.regional ? "regional" : "zonal"
 
   cluster_subnet_cidr       = var.add_cluster_firewall_rules || var.add_shadow_firewall_rules ? data.google_compute_subnetwork.gke_subnetwork[0].ip_cidr_range : null
