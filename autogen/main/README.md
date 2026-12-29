@@ -182,6 +182,15 @@ Then perform the following commands on the root folder:
 - `terraform apply` to apply the infrastructure build
 - `terraform destroy` to destroy the built infrastructure
 
+{% if module_path == "//modules/beta-private-cluster-update-variant" %}
+## Preserving maintenance exclusions
+
+Set `preserve_maintenance_exclusions = true` after cluster creation to keep exclusions managed outside Terraform.
+Leave the exclusion list empty. Terraform still manages the maintenance window.
+If exclusions change after planning, re-plan before applying a maintenance policy update.
+To turn this option off, declare the exclusions to keep in the same change.
+
+{% endif %}
 <!-- BEGINNING OF PRE-COMMIT-TERRAFORM DOCS HOOK -->
 <!-- END OF PRE-COMMIT-TERRAFORM DOCS HOOK -->
 

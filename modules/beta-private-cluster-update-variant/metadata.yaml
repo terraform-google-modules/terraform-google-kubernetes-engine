@@ -202,6 +202,10 @@ spec:
         description: Time window specified for daily or recurring maintenance operations in RFC3339 format
         varType: string
         defaultValue: "05:00"
+      - name: preserve_maintenance_exclusions
+        description: Read exclusions from an existing cluster at plan time. Leave maintenance_exclusions empty. Re-plan if exclusions change before a policy update.
+        varType: bool
+        defaultValue: false
       - name: maintenance_exclusions
         description: List of maintenance exclusions. A cluster can have up to three
         varType: list(object({ name = string, start_time = string, end_time = optional(string), exclusion_scope = string, exclusion_end_time_behavior = optional(string) }))

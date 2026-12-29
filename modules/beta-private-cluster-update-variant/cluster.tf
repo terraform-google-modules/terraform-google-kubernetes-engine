@@ -16,6 +16,21 @@
 
 // This file was automatically generated from a template in ./autogen/main
 
+data "google_container_cluster" "maintenance" {
+  provider = google-beta
+  count    = var.preserve_maintenance_exclusions ? 1 : 0
+  project  = var.project_id
+  location = local.location
+  name     = var.name
+
+  lifecycle {
+    precondition {
+      condition     = length(var.maintenance_exclusions) == 0
+      error_message = "When preserve_maintenance_exclusions is true, leave maintenance_exclusions empty."
+    }
+  }
+}
+
 /******************************************
   Create Container Cluster
  *****************************************/
@@ -535,7 +550,17 @@ resource "google_container_cluster" "primary" {
     }
 
     dynamic "maintenance_exclusion" {
-      for_each = var.maintenance_exclusions
+      for_each = var.preserve_maintenance_exclusions ? [
+        for e in flatten(data.google_container_cluster.maintenance[0].maintenance_policy[*].maintenance_exclusion) : {
+          name       = e.exclusion_name
+          start_time = e.start_time
+          end_time = (
+            e.end_time == "" || contains(e.exclusion_options[*].end_time_behavior, "UNTIL_END_OF_SUPPORT")
+          ) ? null : e.end_time
+          exclusion_scope             = one(e.exclusion_options[*].scope)
+          exclusion_end_time_behavior = one(compact(e.exclusion_options[*].end_time_behavior))
+        }
+      ] : var.maintenance_exclusions
       content {
         exclusion_name = maintenance_exclusion.value.name
         start_time     = maintenance_exclusion.value.start_time

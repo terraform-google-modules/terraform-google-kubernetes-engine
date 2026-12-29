@@ -126,6 +126,13 @@ variable "maintenance_start_time" {
   default     = "05:00"
 }
 
+variable "preserve_maintenance_exclusions" {
+  description = "Read exclusions from an existing cluster at plan time. Leave maintenance_exclusions empty. Re-plan if exclusions change before a policy update."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "maintenance_exclusions" {
   type        = list(object({ name = string, start_time = string, end_time = optional(string), exclusion_scope = string, exclusion_end_time_behavior = optional(string) }))
   description = "List of maintenance exclusions. A cluster can have up to three"
