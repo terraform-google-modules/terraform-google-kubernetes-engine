@@ -347,8 +347,8 @@ variable "node_pools_hugepage_size_1g" {
 
 variable "enable_cost_allocation" {
   type        = bool
-  description = "Enables Cost Allocation Feature and the cluster name and namespace of your GKE workloads appear in the labels field of the billing export to BigQuery"
-  default     = false
+  description = "Enables Cost Allocation Feature and the cluster name and namespace of your GKE workloads appear in the labels field of the billing export to BigQuery. Set to null to leave the setting unmanaged."
+  default     = null
 }
 
 variable "resource_usage_export_dataset_id" {
@@ -934,8 +934,8 @@ variable "gce_pd_csi_driver" {
 
 variable "gcs_fuse_csi_driver" {
   type        = bool
-  description = "Whether GCE FUSE CSI driver is enabled for this cluster."
-  default     = false
+  description = "Whether GCE FUSE CSI driver is enabled for this cluster. Set to null to leave the setting unmanaged."
+  default     = null
 }
 variable "gke_backup_agent_config" {
   type        = bool

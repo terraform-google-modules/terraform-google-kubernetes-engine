@@ -243,9 +243,8 @@ spec:
         varType: string
         defaultValue: IPV4
       - name: enable_cost_allocation
-        description: Enables Cost Allocation Feature and the cluster name and namespace of your GKE workloads appear in the labels field of the billing export to BigQuery
+        description: Enables Cost Allocation Feature and the cluster name and namespace of your GKE workloads appear in the labels field of the billing export to BigQuery. Set to null to leave the setting unmanaged.
         varType: bool
-        defaultValue: false
       - name: resource_usage_export_dataset_id
         description: The ID of a BigQuery Dataset for using BigQuery as the destination of resource usage export.
         varType: string
