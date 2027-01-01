@@ -205,8 +205,8 @@ variable "stack_type" {
 
 variable "enable_cost_allocation" {
   type        = bool
-  description = "Enables Cost Allocation Feature and the cluster name and namespace of your GKE workloads appear in the labels field of the billing export to BigQuery"
-  default     = false
+  description = "Enables Cost Allocation Feature and the cluster name and namespace of your GKE workloads appear in the labels field of the billing export to BigQuery. Set to null to leave the setting unmanaged."
+  default     = null
 }
 
 variable "resource_usage_export_dataset_id" {

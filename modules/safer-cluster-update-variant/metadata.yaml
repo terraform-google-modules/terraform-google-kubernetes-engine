@@ -395,9 +395,8 @@ spec:
         varType: string
         defaultValue: ""
       - name: enable_cost_allocation
-        description: Enables Cost Allocation Feature and the cluster name and namespace of your GKE workloads appear in the labels field of the billing export to BigQuery
+        description: Enables Cost Allocation Feature and the cluster name and namespace of your GKE workloads appear in the labels field of the billing export to BigQuery. Set to null to leave the setting unmanaged.
         varType: bool
-        defaultValue: false
       - name: sandbox_enabled
         description: (Beta) Enable GKE Sandbox (Do not forget to set `image_type` = `COS_CONTAINERD` to use it).
         varType: bool
@@ -449,9 +448,8 @@ spec:
         varType: bool
         defaultValue: false
       - name: gcs_fuse_csi_driver
-        description: Whether GCE FUSE CSI driver is enabled for this cluster.
+        description: Whether GCE FUSE CSI driver is enabled for this cluster. Set to null to leave the setting unmanaged.
         varType: bool
-        defaultValue: false
       - name: add_cluster_firewall_rules
         description: Create additional firewall rules
         varType: bool

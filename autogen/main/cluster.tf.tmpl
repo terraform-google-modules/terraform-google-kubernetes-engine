@@ -80,9 +80,9 @@ resource "google_container_cluster" "primary" {
   }
 
   dynamic "cost_management_config" {
-    for_each = var.enable_cost_allocation ? [1] : []
+    for_each = var.enable_cost_allocation == null ? [] : [var.enable_cost_allocation]
     content {
-      enabled = var.enable_cost_allocation
+      enabled = cost_management_config.value
     }
   }
 
