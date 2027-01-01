@@ -126,13 +126,19 @@ resource "google_container_node_pool" "main" {
           count              = guest_accelerator.value.count
           gpu_partition_size = guest_accelerator.value.gpu_partition_size
 
-          gpu_driver_installation_config {
-            gpu_driver_version = guest_accelerator.value.gpu_driver_installation_config.gpu_driver_version
+          dynamic "gpu_driver_installation_config" {
+            for_each = guest_accelerator.value.gpu_driver_installation_config != null ? [guest_accelerator.value.gpu_driver_installation_config] : []
+            content {
+              gpu_driver_version = gpu_driver_installation_config.value.gpu_driver_version
+            }
           }
 
-          gpu_sharing_config {
-            gpu_sharing_strategy       = guest_accelerator.value.gpu_sharing_config.gpu_sharing_strategy
-            max_shared_clients_per_gpu = guest_accelerator.value.gpu_sharing_config.max_shared_clients_per_gpu
+          dynamic "gpu_sharing_config" {
+            for_each = guest_accelerator.value.gpu_sharing_config != null ? [guest_accelerator.value.gpu_sharing_config] : []
+            content {
+              gpu_sharing_strategy       = gpu_sharing_config.value.gpu_sharing_strategy
+              max_shared_clients_per_gpu = gpu_sharing_config.value.max_shared_clients_per_gpu
+            }
           }
         }
 
@@ -224,11 +230,14 @@ resource "google_container_node_pool" "main" {
         content {
           cgroup_mode = linux_node_config.value.cgroup_mode
           sysctls     = linux_node_config.value.sysctls
-          hugepages_config {
-            hugepage_size_1g = linux_node_config.value.hugepages_config.hugepage_size_1g
-            hugepage_size_2m = linux_node_config.value.hugepages_config.hugepage_size_2m
-          }
 
+          dynamic "hugepages_config" {
+            for_each = linux_node_config.value.hugepages_config != null ? [linux_node_config.value.hugepages_config] : []
+            content {
+              hugepage_size_1g = hugepages_config.value.hugepage_size_1g
+              hugepage_size_2m = hugepages_config.value.hugepage_size_2m
+            }
+          }
         }
       }
 
